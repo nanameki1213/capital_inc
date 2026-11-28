@@ -5,6 +5,8 @@ on:
   push:
     branches: [main]
   pull_request:
+    # ラベルを付け外ししたときも、混ざりのチェックをやりなおす
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -36,3 +38,19 @@ jobs:
         run: pnpm depcruise
       - name: テスト
         run: pnpm test
+
+  # テストの変更は、テストだけの PR で出す（2026-11-28、オーナー指示）。
+  # 実装のふるまいを変えて既存のテストも直す PR だけは、allow-tests-with-code ラベルで通す
+  pr-scope:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-tests-with-code')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: テストとそれ以外が混ざっていないか
+        run: node scripts/check-pr-scope.mjs "origin/${{ github.base_ref }}"
