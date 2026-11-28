@@ -316,6 +316,7 @@ export const cafeMasterData: MasterData = {
     service: { moraleWeight: 0.6, coachingWeight: 0.4, coachingWithoutManager: 40 },
     value: { atStandard: 60, perPriceRate: 100 },
     crowding: { threshold: 0.9, penaltyPerRate: 150 },
+    reputation: { riseRate: 0.08, fallRate: 0.2 },
   },
   traitTags: {},
 };
