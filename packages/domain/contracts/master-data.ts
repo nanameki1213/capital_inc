@@ -190,6 +190,36 @@ export interface BotPersonalityDef {
 export interface CustomerModelDef {
   /** 開店した店の評判の最初の値（#45）。 */
   readonly initialReputation: Score;
+  // 以下は #51（客の来店と満足度）
+  /** 前を通る人のうち、立ち寄る割合。 */
+  readonly captureRate: number;
+  /** 価格の弾力。価格の効き ＝ 実質の価格 ^ (−弾力)。 */
+  readonly priceElasticity: number;
+  /** 初めての客の割合（残りが常連）。 */
+  readonly newcomerShare: number;
+  /** 外装の効きが 1 になる「目を引く力」。 */
+  readonly exteriorReference: number;
+  /** 評判の効きが 1 になる評判。 */
+  readonly reputationReference: number;
+  readonly competition: { readonly radius: number; readonly strength: number };
+  /** 店員1人・1時間あたりにさばける客。 */
+  readonly servePerStaffHour: number;
+  /** 士気の効き ＝ base + perPoint × 士気。 */
+  readonly moraleCapacity: { readonly base: number; readonly perPoint: number };
+  /** 店長の効き ＝ 1 + 運営の力 × この値。 */
+  readonly managerCapacityPerPoint: number;
+  /** 満足度の「料理」。設備の段階ごとの値。 */
+  readonly foodByTier: TierTable<Score>;
+  readonly service: {
+    readonly moraleWeight: number;
+    readonly coachingWeight: number;
+    /** 店長がいないときの「接客の指導」。 */
+    readonly coachingWithoutManager: Score;
+  };
+  /** 値ごろ感 ＝ atStandard − perPriceRate × (実質の価格 − 1)。 */
+  readonly value: { readonly atStandard: Score; readonly perPriceRate: number };
+  /** 混み具合の減点 ＝ max(0, 埋まり具合 − threshold) × penaltyPerRate。 */
+  readonly crowding: { readonly threshold: number; readonly penaltyPerRate: number };
 }
 
 /** 士気の係数（0〜100、時給を上げたときの鈍り方、解雇で下がる量、戻る速さ）。#17 の詳細設計で決める。 */

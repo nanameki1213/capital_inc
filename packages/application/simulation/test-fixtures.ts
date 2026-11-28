@@ -69,7 +69,22 @@ export const emptyContent: MasterData = {
     growthPerWeek: 0,
   },
   bots: { personalities: {}, companies: [] },
-  customers: { initialReputation: 0 },
+  customers: {
+    initialReputation: 0,
+    captureRate: 0,
+    priceElasticity: 0,
+    newcomerShare: 0,
+    exteriorReference: 1,
+    reputationReference: 1,
+    competition: { radius: 1, strength: 0 },
+    servePerStaffHour: 0,
+    moraleCapacity: { base: 0, perPoint: 0 },
+    managerCapacityPerPoint: 0,
+    foodByTier: fourTiers(0),
+    service: { moraleWeight: 0, coachingWeight: 0, coachingWithoutManager: 0 },
+    value: { atStandard: 0, perPriceRate: 0 },
+    crowding: { threshold: 1, penaltyPerRate: 0 },
+  },
   traitTags: {},
 };
 
