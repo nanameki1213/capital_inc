@@ -3,6 +3,13 @@ import { progressConstruction } from "./construction";
 import { refreshListings } from "./listings";
 import { operateOpenStores } from "./operation";
 
+export {
+  setHourlyWage,
+  setPriceLevel,
+  setStaffCount,
+  type AdjustmentError,
+  type AdjustmentResult,
+} from "./adjustments";
 export { equipmentTypesOf, purchasedAsset, purchasedEquipment, tierIndex } from "./assets";
 export { constructionStartedAt, constructionWeekPl, progressConstruction } from "./construction";
 export { chargeLease, depreciate, operateOpenStores, perCustomer } from "./operation";

@@ -57,6 +57,8 @@ export interface Rules {
   readonly wageRangeRate: Range;
   readonly randomSpread: number;
   readonly operatingHoursPerWeek: number;
+  /** 店員の人数の上限（#61）。 */
+  readonly maxStaffCount: number;
   readonly morale: MoraleRulesDef;
 }
 
@@ -229,4 +231,6 @@ export interface MoraleRulesDef {
   readonly min: number;
   readonly max: number;
   readonly initial: number;
+  /** 人数を減らしたときに下がる量 ＝ この値 × 減らした割合（#61）。 */
+  readonly cutShockPerRate: number;
 }
