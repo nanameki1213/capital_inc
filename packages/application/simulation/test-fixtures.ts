@@ -79,6 +79,7 @@ export const emptyContent: MasterData = {
     abilities: range,
     salaryByAbility: { base: yen(0), perPoint: yen(0) },
     growthPerWeek: 0,
+    reputationBonusPerPoint: 0,
   },
   bots: { personalities: {}, companies: [] },
   customers: {

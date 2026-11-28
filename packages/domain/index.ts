@@ -16,7 +16,14 @@ export {
   type StoreOpeningError,
   type StoreOpeningPlan,
 } from "./store";
-export { staffSystem } from "./staff";
+export {
+  staffSystem,
+  appointManager,
+  assignManager,
+  dismissManager,
+  setManagerSalary,
+  type ManagerError,
+} from "./staff";
 export { financeSystem, grossProfit, operatingProfit, netProfit } from "./finance";
 export { menuSystem } from "./menu";
 export { paperSystem } from "./paper";

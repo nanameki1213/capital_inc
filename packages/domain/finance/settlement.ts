@@ -36,6 +36,7 @@ function openingSpending(store: Store, week: Week, content: MasterData): Yen {
 function settleCompany(
   company: Company,
   stores: readonly Store[],
+  unassignedSalaries: Yen,
   week: Week,
   content: MasterData,
 ): Company {
@@ -50,6 +51,8 @@ function settleCompany(
     }
     spending = addYen(spending, openingSpending(store, week, content));
   }
+  // どの店にも置かれていない店長の給料は、店舗損益計算書に載らないので、会社の現金から払う（#63 の 5章）
+  expenses = addYen(expenses, unassignedSalaries);
   // 前金と工事代は出店を決めたときに現金から引いてあるので、ここでは費用の支払いだけを動かす
   const endingCash = subYen(addYen(company.cash, cashIn), expenses);
   const record: CompanyWeekCashFlow = {
@@ -74,7 +77,17 @@ export function settleWeek(state: GameState, ctx: TickContext): SystemOutput {
   }
   const companies = entriesOf(state.companies).map(([id, company]): [typeof id, Company] => [
     id,
-    settleCompany(company, storesByCompany.get(id) ?? [], state.week, ctx.content),
+    settleCompany(
+      company,
+      storesByCompany.get(id) ?? [],
+      addYen(
+        ...valuesOf(state.managers)
+          .filter((m) => m.companyId === id && m.storeId === null)
+          .map((m) => m.weeklySalary),
+      ),
+      state.week,
+      ctx.content,
+    ),
   ]);
   return { state: { ...state, companies: recordFrom(companies) }, events: [] };
 }

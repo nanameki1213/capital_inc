@@ -157,6 +157,8 @@ export interface ManagerRulesDef {
   readonly abilities: Range;
   readonly salaryByAbility: { readonly base: Yen; readonly perPoint: Yen };
   readonly growthPerWeek: number;
+  /** 候補の能力 ＋＝ (会社の店の評判の平均 − 50) × この値（#63）。 */
+  readonly reputationBonusPerPoint: number;
 }
 
 export interface BotCompanyDef {
