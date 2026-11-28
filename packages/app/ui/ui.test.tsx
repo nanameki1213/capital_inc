@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGame } from "../game/controller";
 import { OpeningDialog } from "./dialogs/OpeningDialog";
 import { WeekResultDialog } from "./dialogs/WeekResultDialog";
+import { EquipmentArt, InteriorArt } from "./illustrations";
 import { AdjustTab } from "./panels/AdjustTab";
 import { LotList } from "./panels/LotList";
 import { Stepper } from "./parts/Stepper";
@@ -134,5 +135,54 @@ describe("OpeningDialog", () => {
     expect(checked("コーヒーの機械の買い方")).toBe("リース");
     expect(checked("内装")).toMatch(/^最低限/);
     expect(checked("外装")).toMatch(/^標準/);
+  });
+});
+
+describe("設備と内装の絵", () => {
+  it("設備の種類と段階ごとに、名前つきの絵を描く。知らない種類も描ける", () => {
+    for (const typeId of ["coffeeMachine", "oven", "fryer"]) {
+      for (const tier of [1, 2, 3, 4] as const) {
+        const view = render(
+          <EquipmentArt typeId={typeId} tier={tier} label={`${typeId}-${String(tier)}`} />,
+        );
+        expect(screen.getByRole("img", { name: `${typeId}-${String(tier)}` })).toBeTruthy();
+        view.unmount();
+      }
+    }
+  });
+
+  it("上の段階ほど、絵の中のものが増える（段階ごとに違う絵になる）", () => {
+    const markup = (tier: 1 | 2 | 3 | 4) => {
+      const view = render(<InteriorArt tier={tier} label="内装" />);
+      const html = view.container.innerHTML;
+      view.unmount();
+      return html;
+    };
+    const all = [markup(1), markup(2), markup(3), markup(4)];
+    expect(new Set(all).size).toBe(4);
+    expect((all[3] ?? "").length).toBeGreaterThan((all[0] ?? "").length);
+  });
+
+  it("出店の画面では、選んでいる段階を大きな絵でも見せ、選びなおすと絵も変わる", () => {
+    const game = createGame(content, 42);
+    const listing = game.getSnapshot().map.lots.find((l) => l.kind === "listing");
+    if (listing === undefined) throw new Error("空き物件がない");
+    render(
+      <OpeningDialog
+        game={game}
+        propertyId={listing.propertyId}
+        player={game.getSnapshot().player}
+        onClose={vi.fn()}
+        onMessage={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole("img", { name: "内装：標準" })).toBeTruthy();
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "内装" })).getByRole("radio", {
+        name: /^最上級/,
+      }),
+    );
+    expect(screen.getByRole("img", { name: "内装：最上級" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "設備：コーヒーの機械：標準" })).toBeTruthy();
   });
 });
