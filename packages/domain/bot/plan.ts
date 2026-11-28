@@ -101,7 +101,12 @@ function priceDecision(
   p: BotPersonalityDef,
   content: MasterData,
 ): number | undefined {
-  if (store.openedAt === null || week <= store.openedAt) return undefined;
+  if (store.openedAt === null) return undefined;
+  // bot が途中で出した店は、標準の価格（100%）で開店する。性格の幅の外なら、まず性格の最初の価格にそろえる
+  if (store.priceLevel < p.priceRange.min || store.priceLevel > p.priceRange.max) {
+    return Math.min(p.priceRange.max, Math.max(p.priceRange.min, p.priceLevel));
+  }
+  if (week <= store.openedAt) return undefined;
   if ((week - store.openedAt) % p.priceReviewEveryWeeks !== 0) return undefined;
   const last = store.plHistory.at(-1);
   if (last === undefined) return undefined;
