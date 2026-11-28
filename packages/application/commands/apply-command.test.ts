@@ -37,7 +37,15 @@ describe("applyCommand", () => {
 
   it("まだ作っていない操作は、黙って通さずに止める", () => {
     expect(() =>
-      applyCommand(start, { type: "closeStore", storeId: "store-1" as StoreId }, { content }),
+      applyCommand(
+        start,
+        {
+          type: "startRenovation",
+          storeId: "store-1" as StoreId,
+          work: { target: "interior", tier: 2 },
+        },
+        { content },
+      ),
     ).toThrow("まだ作っていない操作");
   });
 });
