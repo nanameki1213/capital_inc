@@ -4,7 +4,14 @@ export * from "./shared";
 export { createInitialState } from "./initial-state";
 export { botSystem } from "./bot";
 export { customerVisitSystem, reputationSystem } from "./customer";
-export { storeOperationSystem } from "./store";
+export {
+  storeOperationSystem,
+  openingCost,
+  startStoreConstruction,
+  type OpeningCost,
+  type StoreOpeningError,
+  type StoreOpeningPlan,
+} from "./store";
 export { staffSystem } from "./staff";
 export { financeSystem } from "./finance";
 export { menuSystem } from "./menu";

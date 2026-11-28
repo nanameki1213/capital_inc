@@ -50,6 +50,14 @@ module.exports = {
       to: {},
     },
     {
+      name: "test-support-only-from-tests",
+      comment:
+        "テスト用のマスターデータは、テストからだけ使う（テストは境界チェックの対象外なので、テスト以外からの import を止める）。",
+      severity: "error",
+      from: { pathNot: "^packages/domain/test-support/" },
+      to: { path: "^packages/domain/test-support/" },
+    },
+    {
       name: "no-circular",
       severity: "error",
       from: {},
