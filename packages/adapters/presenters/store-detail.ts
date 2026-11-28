@@ -174,7 +174,11 @@ export function presentStoreDetail(
             equipment: Math.floor(cap.equipment),
             staff: Math.floor(cap.staff),
             bottleneck,
-            text: TEXTS.bottleneck[bottleneck],
+            // 先週入れなかった客がいなければ、まだ詰まっていない
+            text:
+              last !== undefined && last.lostCustomers > 0
+                ? TEXTS.bottleneck[bottleneck]
+                : TEXTS.roomLeft[bottleneck],
           },
     lastWeek:
       last === undefined

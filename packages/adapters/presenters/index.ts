@@ -1,5 +1,6 @@
 export { percent, signedYen, weeksLeft, yenExact, yenShort } from "./format";
 export { TEXTS } from "./texts";
+export { presentCommandError } from "./command-error";
 export { presentHeader, type HeaderView } from "./header";
 export { presentWeekResult, type Figure, type Notice, type WeekResultView } from "./week-result";
 export { presentMap, type MapLandmark, type MapLot, type MapTile, type MapView } from "./map";

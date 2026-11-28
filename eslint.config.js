@@ -2,6 +2,7 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
+import reactHooks from "eslint-plugin-react-hooks";
 
 // 実時間を使えるのは packages/app だけ（docs/coding-rules.md 4章）。
 const noRealTime = [
@@ -23,7 +24,7 @@ const noMathRandom = {
 };
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/dist/**", "coverage/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "coverage/**", "packages/app/vite.config.ts"] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   {
@@ -44,6 +45,11 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ["packages/app/**/*.tsx"],
+    plugins: { "react-hooks": reactHooks },
+    rules: { ...reactHooks.configs.recommended.rules },
   },
   {
     files: ["packages/app/**/*.{ts,tsx}"],

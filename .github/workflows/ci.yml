@@ -38,6 +38,8 @@ jobs:
         run: pnpm depcruise
       - name: テスト
         run: pnpm test
+      - name: 画面のビルド
+        run: pnpm build
 
   # テストの変更は、テストだけの PR で出す（2026-11-28、オーナー指示）。
   # 実装のふるまいを変えて既存のテストも直す PR だけは、allow-tests-with-code ラベルで通す

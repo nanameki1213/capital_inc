@@ -73,7 +73,7 @@ module.exports = {
   options: {
     doNotFollow: { path: "node_modules" },
     // テストは vitest を import するので、境界チェックの対象から外す。
-    exclude: { path: ["(^|/)node_modules/", "\\.test\\.ts$"] },
+    exclude: { path: ["(^|/)node_modules/", "(^|/)dist/", "\\.test\\.tsx?$"] },
     tsPreCompilationDeps: true,
     tsConfig: { fileName: "tsconfig.base.json" },
     enhancedResolveOptions: {
