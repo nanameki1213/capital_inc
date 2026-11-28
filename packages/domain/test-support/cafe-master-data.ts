@@ -107,7 +107,8 @@ export const cafeMasterData: MasterData = {
     wageRangeRate: { min: 0.8, max: 2 },
     randomSpread: 0.05,
     operatingHoursPerWeek: 70,
-    morale: { min: 0, max: 100, initial: 60 },
+    maxStaffCount: 12,
+    morale: { min: 0, max: 100, initial: 60, cutShockPerRate: 40 },
   },
   locationKinds: recordFrom([
     [

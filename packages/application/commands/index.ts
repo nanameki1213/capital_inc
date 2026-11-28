@@ -1,5 +1,6 @@
 import type { CommandContext, GameState } from "@capital-inc/domain";
 import type { Command, CommandResult } from "../contracts";
+import { applySetHourlyWage, applySetPriceLevel, applySetStaffCount } from "./adjust-store";
 import { applyOpenStore } from "./open-store";
 
 function notImplemented(type: Command["type"]): never {
@@ -15,11 +16,14 @@ export function applyCommand(state: GameState, cmd: Command, ctx: CommandContext
   switch (cmd.type) {
     case "openStore":
       return applyOpenStore(state, cmd, ctx);
+    case "setPriceLevel":
+      return applySetPriceLevel(state, cmd, ctx);
+    case "setStaffCount":
+      return applySetStaffCount(state, cmd, ctx);
+    case "setHourlyWage":
+      return applySetHourlyWage(state, cmd, ctx);
     case "startRenovation":
     case "closeStore":
-    case "setPriceLevel":
-    case "setStaffCount":
-    case "setHourlyWage":
     case "appointManager":
     case "assignManager":
     case "dismissManager":
