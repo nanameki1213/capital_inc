@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRng, nextFloat, nextInt, nextJitter, type RngState } from "./random";
+import { createRng, deriveRng, nextFloat, nextInt, nextJitter, type RngState } from "./random";
 
 function drawFloats(seed: number, count: number): number[] {
   let rng: RngState = createRng(seed);
@@ -62,5 +62,36 @@ describe("シード付き乱数", () => {
       rng = drawn.rng;
     }
     expect(() => nextJitter(rng, 1)).toThrow(RangeError);
+  });
+});
+
+describe("deriveRng", () => {
+  it("同じシード・週・用途なら同じ状態になる", () => {
+    expect(deriveRng(42, 3, "bot")).toBe(deriveRng(42, 3, "bot"));
+  });
+
+  it("シード・週・用途のどれかが違えば、違う状態になる", () => {
+    const base = deriveRng(42, 3, "bot");
+    expect(deriveRng(43, 3, "bot")).not.toBe(base);
+    expect(deriveRng(42, 4, "bot")).not.toBe(base);
+    expect(deriveRng(42, 3, "customer")).not.toBe(base);
+  });
+
+  it("区切りをまたいだ取り違えが起きない", () => {
+    // "1:23:x" と "12:3:x" は別のキーになる
+    expect(deriveRng(1, 23, "x")).not.toBe(deriveRng(12, 3, "x"));
+  });
+
+  it("週ごとの最初の値に、目立つかたよりがない", () => {
+    const values: number[] = [];
+    for (let w = 0; w < 2_000; w++) values.push(nextFloat(deriveRng(42, w, "bot")).value);
+    const mean = values.reduce((s, v) => s + v, 0) / values.length;
+    expect(mean).toBeGreaterThan(0.47);
+    expect(mean).toBeLessThan(0.53);
+  });
+
+  it("整数でないシードや週は受け付けない", () => {
+    expect(() => deriveRng(1.5, 0, "x")).toThrow(RangeError);
+    expect(() => deriveRng(1, 0.5, "x")).toThrow(RangeError);
   });
 });

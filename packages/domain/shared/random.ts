@@ -52,3 +52,23 @@ export function nextJitter(rng: RngState, spread: number): Drawn<number> {
   const drawn = nextFloat(rng);
   return { value: 1 - spread + drawn.value * 2 * spread, rng: drawn.rng };
 }
+
+/**
+ * シード・週・乱数の用途（system の名前など）から、その場かぎりの乱数の状態を作る
+ * （docs/design/contracts.md 8章）。乱数の状態を GameState に持たなくても、
+ * 保存・読み込みの前後で同じ結果になる。用途ごとに別の並びになるので、system を足しても
+ * ほかの system の乱数はずれない。
+ */
+export function deriveRng(seed: number, weekNumber: number, stream: string): RngState {
+  if (!Number.isInteger(seed) || !Number.isInteger(weekNumber)) {
+    throw new RangeError(`シードと週は整数: ${String(seed)}, ${String(weekNumber)}`);
+  }
+  // FNV-1a（32ビット）で文字列をまとめ、mulberry32 を1回通してかたよりを散らす。
+  const key = `${String(seed)}:${String(weekNumber)}:${stream}`;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return nextFloat(toState(hash)).rng;
+}

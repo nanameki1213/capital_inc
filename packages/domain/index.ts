@@ -1,5 +1,5 @@
 // domain の入口。application はここからだけ import する。
-export type { GameEvent, GameState, System, SystemOutput, TickContext } from "./contracts";
+export type * from "./contracts";
 export * from "./shared";
 export { botSystem } from "./bot";
 export { customerVisitSystem, reputationSystem } from "./customer";
