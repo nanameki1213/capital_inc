@@ -163,10 +163,20 @@ export const fixturesSchema = z.strictObject({
   seats: z.strictObject({ pricePerSeat: yenSchema, turnsPerWeekPerSeat: z.number().positive() }),
 });
 
+const townCellSchema = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("location"), locationKindId: id<LocationKindId>() }),
+  z.strictObject({ kind: z.literal("road") }),
+  z.strictObject({ kind: z.literal("landmark"), landmarkId: z.string().min(1) }),
+  z.strictObject({ kind: z.literal("empty") }),
+]);
+
 export const townSchema = z.strictObject({
   name,
   width: positiveInt,
   height: positiveInt,
+  layout: z.array(z.string()),
+  legend: z.record(z.string().length(1, "記号は1文字にしてください"), townCellSchema),
+  landmarks: z.record(z.string().min(1), z.strictObject({ name })),
   listingsShown: positiveInt,
   listingLifetimeWeeks: intRange,
   locationWeights: recordOf<LocationKindId, z.ZodNumber>(nonNegative),

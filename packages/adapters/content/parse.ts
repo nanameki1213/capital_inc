@@ -148,6 +148,50 @@ export function parseContent(raw: RawContent): MasterData {
         add("equipment.json", `${typeId}.cookingMethods.${String(i)}`, `「${tag}」がありません`);
     });
   }
+  // 街の区画（#79）
+  if (town.layout.length !== town.height) {
+    add(
+      "town.json",
+      "layout",
+      `${String(town.height)} 行にしてください（いまは ${String(town.layout.length)} 行）`,
+    );
+  }
+  const cellCounts = new Map<string, number>();
+  town.layout.forEach((row, y) => {
+    // 区画の地図は1文字が1マスの ASCII なので、length と charAt で読む
+    if (row.length !== town.width) {
+      add(
+        "town.json",
+        `layout.${String(y)}`,
+        `${String(town.width)} 文字にしてください（いまは ${String(row.length)} 文字）`,
+      );
+    }
+    for (let x = 0; x < row.length; x++) {
+      const ch = row.charAt(x);
+      const cell = town.legend[ch];
+      if (cell === undefined) {
+        add(
+          "town.json",
+          `layout.${String(y)}`,
+          `${String(x + 1)} 文字目の「${ch}」が legend にありません`,
+        );
+      } else if (cell.kind === "location") {
+        cellCounts.set(cell.locationKindId, (cellCounts.get(cell.locationKindId) ?? 0) + 1);
+      }
+    }
+  });
+  for (const [ch, cell] of Object.entries(town.legend)) {
+    if (cell.kind === "location" && !has(locationKinds, cell.locationKindId)) {
+      add("town.json", `legend.${ch}`, `立地「${cell.locationKindId}」がありません`);
+    }
+    if (cell.kind === "landmark" && !has(town.landmarks, cell.landmarkId)) {
+      add("town.json", `legend.${ch}`, `目印「${cell.landmarkId}」が landmarks にありません`);
+    }
+  }
+  for (const kind of locationIds) {
+    if ((cellCounts.get(kind) ?? 0) === 0)
+      add("town.json", "layout", `立地「${kind}」のマスがありません`);
+  }
   for (const key of Object.keys(town.locationWeights)) {
     if (!has(locationKinds, key))
       add("town.json", `locationWeights.${key}`, `立地「${key}」がありません`);

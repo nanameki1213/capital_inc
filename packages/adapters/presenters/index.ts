@@ -2,7 +2,7 @@ export { percent, signedYen, weeksLeft, yenExact, yenShort } from "./format";
 export { TEXTS } from "./texts";
 export { presentHeader, type HeaderView } from "./header";
 export { presentWeekResult, type Figure, type Notice, type WeekResultView } from "./week-result";
-export { presentMap, type MapLot, type MapView } from "./map";
+export { presentMap, type MapLandmark, type MapLot, type MapTile, type MapView } from "./map";
 export {
   presentOpeningCost,
   presentOpeningPlan,

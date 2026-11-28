@@ -6,6 +6,7 @@ import type {
   Property,
   PropertyId,
   TickContext,
+  TownDef,
   TownId,
 } from "../contracts";
 import { roundToUnit, takeIdSeq } from "../shared/id";
@@ -13,6 +14,7 @@ import { yen } from "../shared/money";
 import { type Drawn, nextFloat, nextInt, type RngState } from "../shared/random";
 import { entriesOf, keysOf, recordFrom, valuesOf } from "../shared/record";
 import { addWeeks, type Week } from "../shared/week";
+import { type Cell, cellsOfKind } from "./town-layout";
 
 /** 画面で読みやすくするための丸めの単位（バランスの数字ではない）。 */
 const YEN_UNIT = 1_000;
@@ -43,28 +45,13 @@ function pickWeighted<K extends string>(
   return { value: last, rng: drawn.rng };
 }
 
-/** ほかの物件と重ならない位置を選ぶ。乱数で何度か試し、だめなら空いているマスを端から探す。 */
-function pickPosition(
-  width: number,
-  height: number,
+/** その立地の区画のうち、ほかの物件がないマス（行の順）。 */
+function freeCells(
+  town: TownDef,
+  kind: LocationKindId,
   taken: readonly Position[],
-  rng: RngState,
-): Drawn<Position> {
-  const isFree = (p: Position) => !taken.some((t) => t.x === p.x && t.y === p.y);
-  let current = rng;
-  for (let attempt = 0; attempt < 50; attempt++) {
-    const x = nextInt(current, 0, width - 1);
-    const y = nextInt(x.rng, 0, height - 1);
-    current = y.rng;
-    const p = { x: x.value, y: y.value };
-    if (isFree(p)) return { value: p, rng: current };
-  }
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (isFree({ x, y })) return { value: { x, y }, rng: current };
-    }
-  }
-  throw new Error("地図に空いているマスがない");
+): readonly Cell[] {
+  return cellsOfKind(town, kind).filter((c) => !taken.some((t) => t.x === c.x && t.y === c.y));
 }
 
 function lerp(range: { readonly min: number; readonly max: number }, q: number): number {
@@ -83,7 +70,12 @@ export function generateProperty(
   rng: RngState,
 ): Drawn<Property> {
   const { town, locationKinds } = input.content;
-  const kind = pickWeighted<LocationKindId>(town.locationWeights, rng);
+  // 立地を重みで選ぶ。区画に空きのない立地は外して選ぶ（#79 の 3章）
+  const weights = recordFrom(
+    entriesOf(town.locationWeights).filter(([k]) => freeCells(town, k, input.taken).length > 0),
+  );
+  if (keysOf(weights).length === 0) throw new Error("どの区画にも空いているマスがない");
+  const kind = pickWeighted<LocationKindId>(weights, rng);
   const def = locationKinds[kind.value];
   if (def === undefined) throw new Error(`マスターデータに立地がない: ${kind.value}`);
 
@@ -91,7 +83,11 @@ export function generateProperty(
   const quality = nextFloat(kind.rng);
   const q = quality.value;
   const seats = nextInt(quality.rng, def.maxSeats.min, def.maxSeats.max);
-  const position = pickPosition(town.width, town.height, input.taken, seats.rng);
+  const cells = freeCells(town, kind.value, input.taken);
+  const cellIndex = nextInt(seats.rng, 0, cells.length - 1);
+  const cell = cells[cellIndex.value];
+  if (cell === undefined) throw new Error(`区画に空いているマスがない: ${kind.value}`);
+  const position = { value: { x: cell.x, y: cell.y }, rng: cellIndex.rng };
   const lifetime = nextInt(
     position.rng,
     town.listingLifetimeWeeks.min,

@@ -25,6 +25,7 @@ export {
 export { constructionStartedAt, constructionWeekPl, progressConstruction } from "./construction";
 export { chargeLease, depreciate, operateOpenStores, perCustomer } from "./operation";
 export { delegateDecisions, runDelegates } from "./delegates";
+export { cellOf, cellsOfKind, type Cell } from "./town-layout";
 export { fillListings, generateProperty, refreshListings, type Position } from "./listings";
 export {
   openingCost,

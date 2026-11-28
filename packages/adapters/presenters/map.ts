@@ -1,6 +1,7 @@
 // 街の地図（docs/design/presenters.md 5章）。アイソメトリックな3Dで描くための、格子の上の位置と、
 // 描く順番、見た目のヒントだけを返す。3Dの描き方（投影、カメラ、モデル）は画面（app）で決める。
 import {
+  cellOf,
   type CompanyId,
   equipmentTypesOf,
   type GameState,
@@ -46,10 +47,70 @@ export interface MapLot {
   readonly rival: null | { readonly priceLevel: string; readonly companyName: string };
 }
 
+/** 地面の1マス（#79）。画面は種類ごとに色や小物を変える。 */
+export interface MapTile {
+  readonly x: number;
+  readonly y: number;
+  readonly ground: string; // 立地の ID（station など）、または "road"・"empty"・"landmark"
+}
+
+/** 駅などの目印の建物（#79）。 */
+export interface MapLandmark {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  /** 描く順番の鍵（いちばん手前のマスの x ＋ y）。 */
+  readonly depth: number;
+}
+
 export interface MapView {
   readonly width: number;
   readonly height: number;
+  readonly tiles: readonly MapTile[];
+  readonly landmarks: readonly MapLandmark[];
   readonly lots: readonly MapLot[];
+}
+
+/** すべてのマスの地面（行の順）と、目印の建物の位置と大きさ。 */
+function groundOf(content: MasterData): { tiles: MapTile[]; landmarks: MapLandmark[] } {
+  const { town } = content;
+  const tiles: MapTile[] = [];
+  const extents = new Map<string, { minX: number; minY: number; maxX: number; maxY: number }>();
+  for (let y = 0; y < town.height; y++) {
+    for (let x = 0; x < town.width; x++) {
+      const cell = cellOf(town, x, y);
+      tiles.push({ x, y, ground: cell.kind === "location" ? cell.locationKindId : cell.kind });
+      if (cell.kind === "landmark") {
+        const e = extents.get(cell.landmarkId);
+        extents.set(
+          cell.landmarkId,
+          e === undefined
+            ? { minX: x, minY: y, maxX: x, maxY: y }
+            : {
+                minX: Math.min(e.minX, x),
+                minY: Math.min(e.minY, y),
+                maxX: Math.max(e.maxX, x),
+                maxY: Math.max(e.maxY, y),
+              },
+        );
+      }
+    }
+  }
+  const landmarks = [...extents.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, e]) => ({
+      id,
+      name: town.landmarks[id]?.name ?? id,
+      x: e.minX,
+      y: e.minY,
+      width: e.maxX - e.minX + 1,
+      height: e.maxY - e.minY + 1,
+      depth: e.maxX + e.maxY,
+    }));
+  return { tiles, landmarks };
 }
 
 function sizeOf(maxSeats: number): "small" | "medium" | "large" {
@@ -177,5 +238,6 @@ export function presentMap(state: GameState, content: MasterData): MapView {
     };
   });
   lots.sort((a, b) => a.depth - b.depth || a.x - b.x || a.propertyId.localeCompare(b.propertyId));
-  return { width: content.town.width, height: content.town.height, lots };
+  const { tiles, landmarks } = groundOf(content);
+  return { width: content.town.width, height: content.town.height, tiles, landmarks, lots };
 }

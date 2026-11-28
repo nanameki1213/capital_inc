@@ -11,7 +11,7 @@ export {
   effectivePrice,
   type Capacity,
 } from "./customer";
-export { perCustomer, equipmentTypesOf, tierIndex } from "./store";
+export { perCustomer, equipmentTypesOf, tierIndex, cellOf, cellsOfKind, type Cell } from "./store";
 export {
   storeOperationSystem,
   openingCost,

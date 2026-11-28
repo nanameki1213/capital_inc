@@ -173,10 +173,22 @@ export interface TownDef {
   readonly name: string;
   readonly width: number;
   readonly height: number;
+  /** 街の区画を、文字で描いた地図（height 行 × width 文字）。文字の意味は legend（#79）。 */
+  readonly layout: readonly string[];
+  readonly legend: Readonly<Record<string, TownCellDef>>;
+  /** 駅などの目印の建物（#79）。 */
+  readonly landmarks: Readonly<Record<string, { readonly name: string }>>;
   readonly listingsShown: number;
   readonly listingLifetimeWeeks: Range;
   readonly locationWeights: Readonly<Record<LocationKindId, number>>;
 }
+
+/** 地図の1マスの種類（#79）。物件を置けるのは location のマスだけ。 */
+export type TownCellDef =
+  | { readonly kind: "location"; readonly locationKindId: LocationKindId }
+  | { readonly kind: "road" }
+  | { readonly kind: "landmark"; readonly landmarkId: string }
+  | { readonly kind: "empty" };
 
 export interface ManagerRulesDef {
   readonly namePool: { readonly family: readonly string[]; readonly given: readonly string[] };

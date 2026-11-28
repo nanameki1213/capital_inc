@@ -2,6 +2,53 @@
   "name": "みなと市",
   "width": 20,
   "height": 12,
+  "layout": [
+    "=b..rrrrrr=rrrrr..b=",
+    "=b.rrrrsss=ssrrrr.b=",
+    "=brrrrssss=sssrrrrb=",
+    "=brrrsssee=esssrrrb=",
+    "=brrrsseee=eessrrrb=",
+    "=brrrsseeSSeessrrrb=",
+    "=========SS=========",
+    "=brrrsseee=eessrrrb=",
+    "=brrrsssee=esssrrrb=",
+    "=brrrrssss=sssrrrrb=",
+    "=b.rrrrsss=ssrrrr.b=",
+    "=b..rrrrrr=rrrrr..b="
+  ],
+  "legend": {
+    "e": {
+      "kind": "location",
+      "locationKindId": "station"
+    },
+    "s": {
+      "kind": "location",
+      "locationKindId": "shoppingStreet"
+    },
+    "r": {
+      "kind": "location",
+      "locationKindId": "residential"
+    },
+    "b": {
+      "kind": "location",
+      "locationKindId": "suburban"
+    },
+    "=": {
+      "kind": "road"
+    },
+    "S": {
+      "kind": "landmark",
+      "landmarkId": "station"
+    },
+    ".": {
+      "kind": "empty"
+    }
+  },
+  "landmarks": {
+    "station": {
+      "name": "みなと駅"
+    }
+  },
   "listingsShown": 6,
   "listingLifetimeWeeks": {
     "min": 2,
