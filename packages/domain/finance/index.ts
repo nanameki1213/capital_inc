@@ -1,4 +1,8 @@
 import type { System } from "../contracts";
+import { settleWeek } from "./settlement";
 
-/** お金。まだ何もしない（中身は設計 issue の承認後に作る）。 */
-export const financeSystem: System = (state) => ({ state, events: [] });
+export { cashExpenses, grossProfit, netProfit, operatingProfit, totalSga } from "./pl";
+export { settleWeek } from "./settlement";
+
+/** お金。1ティックの6番目（最後）に呼ばれる。いまは現金の動きと CF の記録（#47）。 */
+export const financeSystem: System = settleWeek;
