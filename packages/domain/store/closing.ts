@@ -3,6 +3,7 @@ import type {
   DepreciableAsset,
   GameEvent,
   GameState,
+  Lease,
   MasterData,
   Store,
   StoreId,
@@ -34,6 +35,11 @@ export interface ClosingCost {
 
 const bookValue = (a: DepreciableAsset): Yen => subYen(a.acquisitionCost, a.depreciatedTotal);
 
+/** 残りのリース料。まだ始まっていないリース（工事中の店）は、始まる週から数える。 */
+function remainingLease(lease: Lease, week: Week): Yen {
+  return yen(lease.weeklyPayment * Math.max(0, lease.endsAt - Math.max(week, lease.startedAt)));
+}
+
 /** 閉店にかかるお金と損失（設計 3章）。閉める前に画面で見せるためにも使う。 */
 export function closingCost(store: Store, week: Week, content: MasterData): ClosingCost {
   let equipmentSale = ZERO_YEN;
@@ -43,7 +49,7 @@ export function closingCost(store: Store, week: Week, content: MasterData): Clos
       equipmentSale = addYen(equipmentSale, bookValue(slot.holding.asset));
     } else {
       const lease = slot.holding.lease;
-      const remaining = yen(lease.weeklyPayment * Math.max(0, lease.endsAt - week));
+      const remaining = remainingLease(lease, week);
       const penalty = mulYen(remaining, content.rules.leaseEarlyTerminationPenaltyRate);
       leaseSettlement = addYen(leaseSettlement, remaining, penalty);
     }
@@ -52,14 +58,9 @@ export function closingCost(store: Store, week: Week, content: MasterData): Clos
   return { equipmentSale, leaseSettlement, writeOff: addYen(...fixtures.map(bookValue)) };
 }
 
-/** 閉店を決める。状態を閉店にし、店長を店から外す（設計 2章）。 */
-export function closeStore(state: GameState, storeId: StoreId): ClosingResult {
-  const store = lookup(state.stores, storeId);
-  if (store === undefined) return { ok: false, error: { kind: "notFound", id: storeId } };
-  const company = lookup(state.companies, store.companyId);
-  if (company?.solvency.kind === "bankrupt") return { ok: false, error: { kind: "bankrupt" } };
-  if (store.status.kind !== "open") return { ok: false, error: { kind: "storeNotOpen" } };
-
+/** 店を閉店にし、店長を店から外し、その店の Delegation を消す（closeStore と倒産の両方で使う）。 */
+function forceClose(state: GameState, store: Store): GameState {
+  const storeId = store.id;
   // 店長は、どの店にも置かれていない店長として残す（#39 の 11章の10）。店長の扱いは staff の
   // assignManager と同じだが、機能フォルダどうしは import しないので、ここで同じことをする
   const managers =
@@ -75,16 +76,27 @@ export function closeStore(state: GameState, storeId: StoreId): ClosingResult {
     entriesOf(state.delegations).filter(([, d]) => d.scope.storeId !== storeId),
   );
   return {
-    ok: true,
-    state: {
-      ...state,
-      managers,
-      delegations,
-      stores: {
-        ...state.stores,
-        [storeId]: { ...store, status: { kind: "closed", at: state.week }, managerId: null },
-      },
+    ...state,
+    managers,
+    delegations,
+    stores: {
+      ...state.stores,
+      [storeId]: { ...store, status: { kind: "closed", at: state.week }, managerId: null },
     },
+  };
+}
+
+/** 閉店を決める。状態を閉店にし、店長を店から外す（設計 2章）。 */
+export function closeStore(state: GameState, storeId: StoreId): ClosingResult {
+  const store = lookup(state.stores, storeId);
+  if (store === undefined) return { ok: false, error: { kind: "notFound", id: storeId } };
+  const company = lookup(state.companies, store.companyId);
+  if (company?.solvency.kind === "bankrupt") return { ok: false, error: { kind: "bankrupt" } };
+  if (store.status.kind !== "open") return { ok: false, error: { kind: "storeNotOpen" } };
+
+  return {
+    ok: true,
+    state: forceClose(state, store),
     events: [{ type: "storeClosed", week: state.week, storeId, companyId: store.companyId }],
   };
 }
@@ -125,9 +137,7 @@ export function closeOutStores(state: GameState, ctx: TickContext): SystemOutput
       if (store.status.kind !== "closed" || store.status.at !== state.week) return [id, store];
       for (const [typeId, slot] of entriesOf(store.equipment)) {
         if (slot.holding.kind !== "leased") continue;
-        const remaining = yen(
-          slot.holding.lease.weeklyPayment * Math.max(0, slot.holding.lease.endsAt - state.week),
-        );
+        const remaining = remainingLease(slot.holding.lease, state.week);
         events.push({
           type: "leaseTerminatedEarly",
           week: state.week,
@@ -141,4 +151,31 @@ export function closeOutStores(state: GameState, ctx: TickContext): SystemOutput
       return [id, { ...store, plHistory: [...store.plHistory, closingWeekPl(state.week, cost)] }];
     });
   return { state: { ...state, stores: recordFrom(stores) }, events };
+}
+
+/**
+ * 倒産した会社の、開店している店と工事中の店を、その週に閉める（docs/design/bankruptcy.md 3章）。
+ * storeOperationSystem の最初に呼ぶ。閉店の Command は倒産した会社を受け付けないので、通さない。
+ * お金の計算は、このあとの closeOutStores がふつうの閉店と同じく行う。
+ */
+export function closeBankruptStores(state: GameState): SystemOutput {
+  let current = state;
+  const events: GameEvent[] = [];
+  const targets = valuesOf(state.stores)
+    .filter(
+      (s) =>
+        (s.status.kind === "open" || s.status.kind === "constructing") &&
+        lookup(state.companies, s.companyId)?.solvency.kind === "bankrupt",
+    )
+    .sort((a, b) => a.id.localeCompare(b.id));
+  for (const store of targets) {
+    current = forceClose(current, store);
+    events.push({
+      type: "storeClosed",
+      week: state.week,
+      storeId: store.id,
+      companyId: store.companyId,
+    });
+  }
+  return { state: current, events };
 }
