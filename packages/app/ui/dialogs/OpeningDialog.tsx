@@ -50,12 +50,19 @@ function TierPicker({
 
 export function OpeningDialog({ game, propertyId, player, onClose, onMessage }: Props) {
   const plan = game.openingPlan(propertyId);
+  // 前に出店したときの段階を、最初から選んでおく。初めての出店は、すべて標準で買う
+  const last = game.lastOpeningChoice();
   const [equipment, setEquipment] = useState<Record<string, { tier: Tier; financing: Financing }>>(
     () =>
-      Object.fromEntries(plan.equipment.map((e) => [e.typeId, { tier: 2, financing: "purchase" }])),
+      Object.fromEntries(
+        plan.equipment.map((e) => [
+          e.typeId,
+          last?.equipment[e.typeId] ?? { tier: 2, financing: "purchase" },
+        ]),
+      ),
   );
-  const [interior, setInterior] = useState<Tier>(2);
-  const [exterior, setExterior] = useState<Tier>(2);
+  const [interior, setInterior] = useState<Tier>(last?.interiorTier ?? 2);
+  const [exterior, setExterior] = useState<Tier>(last?.exteriorTier ?? 2);
   const [seats, setSeats] = useState(Math.min(24, plan.seats.max));
   const input: OpeningPlanInput = {
     companyId: player.companyId,
