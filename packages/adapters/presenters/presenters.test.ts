@@ -202,7 +202,9 @@ describe("presentStoreDetail", () => {
 
   it("さばける数の内訳と、詰まりの一言", () => {
     expect(v.capacity?.seats).toBe(24 * 40);
-    expect(v.capacity?.text).toMatch(/詰まっています$/);
+    // 先週入れなかった客がいれば「詰まっています」、いなければ「まだ余裕があります」
+    const lost = after10.state.stores[storeId]?.plHistory.at(-1)?.lostCustomers ?? 0;
+    expect(v.capacity?.text).toMatch(lost > 0 ? /詰まっています$/ : /^まだ余裕があります/);
     expect(v.canDelegate).toBe(false);
     expect(v.reputation).toBe(Math.round(after10.state.stores[storeId]?.reputation ?? 0));
   });
