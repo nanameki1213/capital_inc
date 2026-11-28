@@ -153,6 +153,69 @@ describe("1つのファイルの中の検証", () => {
   });
 });
 
+describe("街の区画の検証（#79）", () => {
+  it("行の数・文字の数・legend にない文字・ない立地・ない目印を見つける", () => {
+    expect(
+      issuesOf(
+        edited((r) => {
+          r.town.layout.pop();
+        }),
+      ),
+    ).toContainEqual(expect.objectContaining({ file: "town.json", path: "layout" }));
+    expect(
+      issuesOf(
+        edited((r) => {
+          r.town.layout[0] = "=b..rrrrrr=rrrrr..b";
+        }),
+      ),
+    ).toContainEqual(
+      expect.objectContaining({
+        path: "layout.0",
+        message: "20 文字にしてください（いまは 19 文字）",
+      }),
+    );
+    expect(
+      issuesOf(
+        edited((r) => {
+          r.town.layout[0] = "=b..rrrrrr=rrrrr..bX";
+        }),
+      ),
+    ).toContainEqual(
+      expect.objectContaining({
+        path: "layout.0",
+        message: "20 文字目の「X」が legend にありません",
+      }),
+    );
+    expect(
+      issuesOf(
+        edited((r) => {
+          loose(r.town.legend.e).locationKindId = "airport";
+        }),
+      ),
+    ).toContainEqual(expect.objectContaining({ path: "legend.e" }));
+    expect(
+      issuesOf(
+        edited((r) => {
+          Reflect.deleteProperty(r.town.landmarks, "station");
+        }),
+      ),
+    ).toContainEqual(expect.objectContaining({ path: "legend.S" }));
+  });
+
+  it("どれかの立地のマスがなくなると、エラーにする", () => {
+    const issues = issuesOf(
+      edited((r) => {
+        r.town.layout = r.town.layout.map((row) => row.replaceAll("b", "."));
+      }),
+    );
+    expect(issues).toContainEqual({
+      file: "town.json",
+      path: "layout",
+      message: "立地「suburban」のマスがありません",
+    });
+  });
+});
+
 describe("ファイルをまたいだ検証", () => {
   it("最初の業態、区分の設備、メニューの区分がそろっていること", () => {
     expect(

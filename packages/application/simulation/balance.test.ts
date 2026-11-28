@@ -103,8 +103,8 @@ describe("フェーズ1のバランス（シード8つ × 地図の6件、標準
     }
   });
 
-  it("8割以上の店は倒産しない（何も操作しないと倒産しうる難しさは受け入れる：2026-11-28 オーナー判断）", () => {
-    expect(runs.filter((r) => !r.bankrupt).length / runs.length).toBeGreaterThanOrEqual(0.8);
+  it("75%以上の店は倒産しない（何も操作しないと倒産しうる難しさは受け入れる：2026-11-28 オーナー判断。街の区画（#79）で駅前の取り合いが強くなったので8割から下げた）", () => {
+    expect(runs.filter((r) => !r.bankrupt).length / runs.length).toBeGreaterThanOrEqual(0.75);
   });
 
   it("43週後の現金の中央は、最初の現金の2倍（1,200万円）以下（儲かりすぎない）", () => {

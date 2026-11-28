@@ -146,6 +146,15 @@ describe("presentMap", () => {
     }
   });
 
+  it("すべてのマスの地面と、駅の建物（2 × 2）を返す（#79）", () => {
+    expect(map.tiles).toHaveLength(20 * 12);
+    expect(map.tiles.find((t) => t.x === 0 && t.y === 6)?.ground).toBe("road");
+    expect(map.tiles.find((t) => t.x === 9 && t.y === 4)?.ground).toBe("station");
+    expect(map.landmarks).toEqual([
+      { id: "station", name: "みなと駅", x: 9, y: 5, width: 2, height: 2, depth: 16 },
+    ]);
+  });
+
   it("工事中の自分の店、競合の店、空き物件を見分けられる", () => {
     const own = map.lots.find((l) => l.storeId === storeId);
     expect(own).toMatchObject({
