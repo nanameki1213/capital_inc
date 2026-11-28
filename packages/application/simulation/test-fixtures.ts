@@ -84,6 +84,7 @@ export const emptyContent: MasterData = {
     service: { moraleWeight: 0, coachingWeight: 0, coachingWithoutManager: 0 },
     value: { atStandard: 0, perPriceRate: 0 },
     crowding: { threshold: 1, penaltyPerRate: 0 },
+    reputation: { riseRate: 0, fallRate: 0 },
   },
   traitTags: {},
 };

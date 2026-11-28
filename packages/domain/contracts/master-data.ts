@@ -220,6 +220,8 @@ export interface CustomerModelDef {
   readonly value: { readonly atStandard: Score; readonly perPriceRate: number };
   /** 混み具合の減点 ＝ max(0, 埋まり具合 − threshold) × penaltyPerRate。 */
   readonly crowding: { readonly threshold: number; readonly penaltyPerRate: number };
+  /** 評判が満足度に近づく速さ（#53）。上がるときと下がるときで分ける。 */
+  readonly reputation: { readonly riseRate: number; readonly fallRate: number };
 }
 
 /** 士気の係数（0〜100、時給を上げたときの鈍り方、解雇で下がる量、戻る速さ）。#17 の詳細設計で決める。 */
