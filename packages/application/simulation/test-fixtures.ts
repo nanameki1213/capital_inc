@@ -100,6 +100,12 @@ export const emptyContent: MasterData = {
     reputation: { riseRate: 0, fallRate: 0 },
   },
   traitTags: {},
+  delegate: {
+    addStaffLostRate: 0,
+    removeStaffSlack: 0,
+    priceReviewEveryWeeks: 1,
+    raisePriceLostRate: 0,
+  },
 };
 
 export function emptyState(seed = 42): GameState {

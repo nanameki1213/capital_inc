@@ -22,6 +22,8 @@ export {
   assignManager,
   dismissManager,
   setManagerSalary,
+  setDelegation,
+  type DelegationError,
   type ManagerError,
 } from "./staff";
 export { financeSystem, grossProfit, operatingProfit, netProfit } from "./finance";

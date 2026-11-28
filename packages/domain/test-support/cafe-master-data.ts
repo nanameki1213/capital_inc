@@ -377,4 +377,10 @@ export const cafeMasterData: MasterData = {
     reputation: { riseRate: 0.08, fallRate: 0.2 },
   },
   traitTags: {},
+  delegate: {
+    addStaffLostRate: 0.05,
+    removeStaffSlack: 1.5,
+    priceReviewEveryWeeks: 2,
+    raisePriceLostRate: 0.1,
+  },
 };
