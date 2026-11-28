@@ -3,7 +3,15 @@ export type * from "./contracts";
 export * from "./shared";
 export { createInitialState } from "./initial-state";
 export { planBotActions, type BotAction } from "./bot";
-export { customerVisitSystem, reputationSystem } from "./customer";
+export {
+  customerVisitSystem,
+  reputationSystem,
+  baseDemand,
+  capacityOf,
+  effectivePrice,
+  type Capacity,
+} from "./customer";
+export { perCustomer, equipmentTypesOf, tierIndex } from "./store";
 export {
   storeOperationSystem,
   openingCost,
@@ -29,7 +37,14 @@ export {
   type DelegationError,
   type ManagerError,
 } from "./staff";
-export { financeSystem, grossProfit, operatingProfit, netProfit } from "./finance";
+export {
+  financeSystem,
+  grossProfit,
+  operatingProfit,
+  netProfit,
+  totalSga,
+  cashExpenses,
+} from "./finance";
 export { menuSystem } from "./menu";
 export { paperSystem } from "./paper";
 export { productionSystem } from "./production";

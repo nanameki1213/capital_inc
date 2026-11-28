@@ -9,6 +9,7 @@ import fixtures from "@capital-inc/content/data/fixtures.json";
 import cafe from "@capital-inc/content/data/formats/cafe.json";
 import locations from "@capital-inc/content/data/locations.json";
 import managers from "@capital-inc/content/data/managers.json";
+import plBenchmarks from "@capital-inc/content/data/pl-benchmarks.json";
 import rules from "@capital-inc/content/data/rules.json";
 import town from "@capital-inc/content/data/town.json";
 import traitTags from "@capital-inc/content/data/trait-tags.json";
@@ -27,6 +28,7 @@ export const bundledContent: RawContent = {
   customers,
   delegate,
   traitTags,
+  plBenchmarks,
 };
 
 /** 生のデータを渡して作る。最初の load() で1回だけ検証し、結果を覚えておく。 */

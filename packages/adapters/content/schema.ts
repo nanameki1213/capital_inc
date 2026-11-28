@@ -241,5 +241,14 @@ export const delegateSchema = z.strictObject({
   raisePriceLostRate: nonNegative,
 });
 
+const benchmarkSchema = z
+  .strictObject({ target: rate, caution: rate })
+  .refine((b) => b.target <= b.caution, "target は caution 以下です");
+export const plBenchmarksSchema = z.strictObject({
+  ingredients: benchmarkSchema,
+  staff: benchmarkSchema,
+  rent: benchmarkSchema,
+});
+
 const traitTagSchema = z.strictObject({ name });
 export const traitTagsSchema = recordOf<TraitTagId, typeof traitTagSchema>(traitTagSchema);

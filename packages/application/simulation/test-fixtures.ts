@@ -100,6 +100,11 @@ export const emptyContent: MasterData = {
     reputation: { riseRate: 0, fallRate: 0 },
   },
   traitTags: {},
+  plBenchmarks: {
+    ingredients: { target: 1, caution: 1 },
+    staff: { target: 1, caution: 1 },
+    rent: { target: 1, caution: 1 },
+  },
   delegate: {
     addStaffLostRate: 0,
     removeStaffSlack: 0,

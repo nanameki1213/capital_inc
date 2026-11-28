@@ -410,6 +410,11 @@ export const cafeMasterData: MasterData = {
     reputation: { riseRate: 0.08, fallRate: 0.2 },
   },
   traitTags: {},
+  plBenchmarks: {
+    ingredients: { target: 0.3, caution: 0.35 },
+    staff: { target: 0.3, caution: 0.4 },
+    rent: { target: 0.1, caution: 0.15 },
+  },
   delegate: {
     addStaffLostRate: 0.05,
     removeStaffSlack: 1.0,

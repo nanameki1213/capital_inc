@@ -30,6 +30,21 @@ export interface MasterData {
   readonly traitTags: Readonly<Record<TraitTagId, { readonly name: string }>>;
   /** 任された店長の判断の係数（#64）。 */
   readonly delegate: DelegateRulesDef;
+  /** 店舗損益計算書の目安（#78、E3）。売上に対する割合。 */
+  readonly plBenchmarks: PlBenchmarksDef;
+}
+
+/** target 以下なら目安どおり、caution 以下なら注意、それより上なら警告（#78）。 */
+export interface PlBenchmarkDef {
+  readonly target: number;
+  readonly caution: number;
+}
+
+export interface PlBenchmarksDef {
+  readonly ingredients: PlBenchmarkDef;
+  /** 人件費（店員 ＋ 店長） */
+  readonly staff: PlBenchmarkDef;
+  readonly rent: PlBenchmarkDef;
 }
 
 export interface DelegateRulesDef {

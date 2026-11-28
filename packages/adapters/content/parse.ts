@@ -11,6 +11,7 @@ import {
   formatSchema,
   locationsSchema,
   managersSchema,
+  plBenchmarksSchema,
   rulesSchema,
   townSchema,
   traitTagsSchema,
@@ -30,6 +31,7 @@ export interface RawContent {
   readonly customers: unknown;
   readonly delegate: unknown;
   readonly traitTags: unknown;
+  readonly plBenchmarks: unknown;
 }
 
 export interface ContentIssue {
@@ -80,6 +82,7 @@ export function parseContent(raw: RawContent): MasterData {
   const customers = check("customers.json", customersSchema, raw.customers);
   const delegate = check("delegate.json", delegateSchema, raw.delegate);
   const traitTags = check("trait-tags.json", traitTagsSchema, raw.traitTags);
+  const plBenchmarks = check("pl-benchmarks.json", plBenchmarksSchema, raw.plBenchmarks);
 
   if (
     rules === undefined ||
@@ -91,7 +94,8 @@ export function parseContent(raw: RawContent): MasterData {
     bots === undefined ||
     customers === undefined ||
     delegate === undefined ||
-    traitTags === undefined
+    traitTags === undefined ||
+    plBenchmarks === undefined
   ) {
     throw new ContentValidationError(issues);
   }
@@ -192,5 +196,6 @@ export function parseContent(raw: RawContent): MasterData {
     customers,
     traitTags,
     delegate,
+    plBenchmarks,
   };
 }
