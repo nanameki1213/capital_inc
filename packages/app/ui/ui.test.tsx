@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { createBundledContentSource } from "@capital-inc/adapters";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createGame } from "../game/controller";
+import { OpeningDialog } from "./dialogs/OpeningDialog";
 import { WeekResultDialog } from "./dialogs/WeekResultDialog";
 import { AdjustTab } from "./panels/AdjustTab";
 import { LotList } from "./panels/LotList";
@@ -88,5 +89,50 @@ describe("AdjustTab", () => {
     render(<AdjustTab view={game.storeDetail(rival.storeId)} game={game} onMessage={onMessage} />);
     fireEvent.click(screen.getByRole("button", { name: "店員の人数を上げる" }));
     expect(send).toHaveBeenCalledWith({ type: "setStaffCount", storeId: rival.storeId, count: 3 });
+  });
+});
+
+describe("OpeningDialog", () => {
+  const checked = (group: string) =>
+    screen.getByRole("radiogroup", { name: group }).querySelector('[aria-checked="true"]')
+      ?.textContent ?? "";
+
+  it("初めての出店は、すべて標準で買う。次の出店では、前に選んだ段階が最初から選ばれている", () => {
+    const game = createGame(content, 42);
+    const listings = game.getSnapshot().map.lots.filter((l) => l.kind === "listing");
+    const [first, second] = listings;
+    if (first === undefined || second === undefined) throw new Error("空き物件が足りない");
+    const player = game.getSnapshot().player;
+    const props = { game, player, onClose: vi.fn(), onMessage: vi.fn() };
+
+    const view = render(<OpeningDialog {...props} propertyId={first.propertyId} />);
+    expect(checked("設備：コーヒーの機械")).toMatch(/^標準/);
+    expect(checked("内装")).toMatch(/^標準/);
+    // 段階を変えて出店する
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "設備：コーヒーの機械" })).getByRole("radio", {
+        name: /^最低限/,
+      }),
+    );
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "コーヒーの機械の買い方" })).getByRole(
+        "radio",
+        { name: "リース" },
+      ),
+    );
+    fireEvent.click(
+      within(screen.getByRole("radiogroup", { name: "内装" })).getByRole("radio", {
+        name: /^最低限/,
+      }),
+    );
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "出店する" }));
+    expect(props.onClose).toHaveBeenCalled();
+    view.unmount();
+
+    render(<OpeningDialog {...props} propertyId={second.propertyId} />);
+    expect(checked("設備：コーヒーの機械")).toMatch(/^最低限/);
+    expect(checked("コーヒーの機械の買い方")).toBe("リース");
+    expect(checked("内装")).toMatch(/^最低限/);
+    expect(checked("外装")).toMatch(/^標準/);
   });
 });

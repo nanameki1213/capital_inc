@@ -59,3 +59,41 @@ describe("createGame", () => {
     expect(game.getSnapshot()).toBe(before);
   });
 });
+
+describe("前に出店したときの段階を覚える", () => {
+  it("出店が通ったら、設備の段階と買い方、内装・外装の段階を覚える。通らなかったときは覚えない", () => {
+    const game = createGame(content, 42);
+    expect(game.lastOpeningChoice()).toBeNull();
+    const listings = game.getSnapshot().map.lots.filter((l) => l.kind === "listing");
+    const [first, second] = listings;
+    if (first === undefined || second === undefined) throw new Error("空き物件が足りない");
+    const { companyId, brandId } = game.getSnapshot().player;
+    const plan = game.openingPlan(first.propertyId);
+    const [coffee, oven] = plan.equipment.map((e) => e.typeId);
+    if (coffee === undefined || oven === undefined) throw new Error("設備がない");
+    const input = {
+      companyId,
+      propertyId: first.propertyId,
+      brandId,
+      equipment: {
+        [coffee]: { tier: 3 as const, financing: "lease" as const },
+        [oven]: { tier: 1 as const, financing: "purchase" as const },
+      },
+      interiorTier: 1 as const,
+      exteriorTier: 4 as const,
+      seats: 10,
+    };
+    // お金が足りない組み合わせは通らず、覚えない
+    expect(
+      game.send(game.commands.openStore({ ...input, interiorTier: 4, exteriorTier: 4, seats: 30 }))
+        .ok,
+    ).toBe(false);
+    expect(game.lastOpeningChoice()).toBeNull();
+    expect(game.send(game.commands.openStore(input))).toEqual({ ok: true });
+    expect(game.lastOpeningChoice()).toEqual({
+      equipment: input.equipment,
+      interiorTier: 1,
+      exteriorTier: 4,
+    });
+  });
+});
