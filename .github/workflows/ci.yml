@@ -36,3 +36,18 @@ jobs:
         run: pnpm depcruise
       - name: テスト
         run: pnpm test
+
+  # テストの変更は、テストだけの PR で出す（2026-11-28、オーナー指示）
+  pr-scope:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: テストとそれ以外が混ざっていないか
+        run: node scripts/check-pr-scope.mjs "origin/${{ github.base_ref }}"

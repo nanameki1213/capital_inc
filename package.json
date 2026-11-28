@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "depcruise": "depcruise packages",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:pr-scope": "node scripts/check-pr-scope.mjs origin/main"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

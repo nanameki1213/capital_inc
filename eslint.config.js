@@ -54,7 +54,7 @@ export default tseslint.config(
   },
   {
     // 設定ファイルなどは型情報なしで調べる。
-    files: ["*.js", "*.mjs", "*.cjs"],
+    files: ["*.js", "*.mjs", "*.cjs", "scripts/**/*.mjs"],
     ...tseslint.configs.disableTypeChecked,
   },
   {
