@@ -233,4 +233,17 @@ export interface MoraleRulesDef {
   readonly initial: number;
   /** 人数を減らしたときに下がる量 ＝ この値 × 減らした割合（#61）。 */
   readonly cutShockPerRate: number;
+  // 以下は #62（士気の動き）。近づく先 ＝ initial ＋ 時給の効き ＋ 店長の効き
+  /** 時給を上げたときの効きの最大。 */
+  readonly wageBonusMax: number;
+  /** 時給を上げたときの効きの鈍り方。効き ＝ 最大 × (1 − e^(−(時給の比 − 1) ÷ この値))。 */
+  readonly wageBonusScale: number;
+  /** 時給を下げたときの重さ。効き ＝ −この値 × (1 − 時給の比)。 */
+  readonly wagePenaltyPerRate: number;
+  /** 店長の効き ＝ 人をまとめる力 × この値。 */
+  readonly leadershipPerPoint: number;
+  /** 毎週、近づく先との差のこの割合だけ寄る。 */
+  readonly approachRate: number;
+  /** 店長を解雇したときに下がる量 ＝ min(max, base ＋ perWeek × 店長として働いた週数)。 */
+  readonly dismissal: { readonly base: number; readonly perWeek: number; readonly max: number };
 }
