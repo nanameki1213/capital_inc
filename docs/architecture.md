@@ -125,11 +125,16 @@ packages/application/
 中心となる関数:
 
 ```ts
-function applyCommand(state: GameState, cmd: Command, ctx: CommandContext): Result;
+function applyCommand(state: GameState, cmd: Command, ctx: CommandContext): CommandResult;
 function tick(state: GameState, ctx: TickContext): Result;
 function advance(state: GameState, ticks: number, ctx: TickContext): Result; // 早送り
 
 type Result = { state: GameState; events: GameEvent[] };
+// 操作は受け付けられないことがある（お金が足りない、など）ので、エラーを返せる形にする
+// （2026-11-28 決定、issue #39。`docs/design/contracts.md` 7章）
+type CommandResult =
+  | { ok: true; state: GameState; events: GameEvent[] }
+  | { ok: false; error: CommandError };
 ```
 
 ポートの例:
