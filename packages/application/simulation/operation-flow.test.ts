@@ -49,10 +49,16 @@ describe("出店から20週", () => {
     expect(week3?.sga.staffWages).toBe(231_000);
   });
 
-  it("bot の店も、毎週売上と費用を記録する", () => {
-    for (const s of valuesOf(after.stores).filter((x) => x.companyId !== company.id)) {
-      expect(s.plHistory).toHaveLength(20);
-      expect(s.plHistory.every((p) => p.sales > 0)).toBe(true);
+  it("bot の最初の店も、毎週売上と費用を記録する（撤退した店は、撤退した週まで）", () => {
+    // 途中で bot が出した店と、撤退（#74）は、記録の週数が変わる。最初の店だけを見る
+    for (const s of valuesOf(after.stores).filter(
+      (x) => x.companyId !== company.id && x.openedAt === 0,
+    )) {
+      const weeks = s.plHistory.map((p) => p.week);
+      expect(weeks).toEqual(Array.from({ length: weeks.length }, (_, i) => i));
+      const open = s.status.kind === "closed" ? s.plHistory.slice(0, -1) : s.plHistory;
+      expect(open.every((p) => p.sales > 0)).toBe(true);
+      if (s.status.kind === "open") expect(weeks).toHaveLength(20);
     }
   });
 

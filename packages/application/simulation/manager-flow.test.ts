@@ -65,6 +65,7 @@ describe("店長に任せる", () => {
     let s = run(opened, { type: "appointManager", storeId: store.id, candidateId: candidate.id });
     s = run(s, { type: "setDelegation", storeId: store.id, duty: "staffCount", delegated: true });
     s = run(s, { type: "setStaffCount", storeId: store.id, count: 4 });
-    expect(s.delegations).toEqual({});
+    // bot の会社も店長に任せている（#74）ので、この店の分だけを見る
+    expect(valuesOf(s.delegations).filter((d) => d.scope.storeId === store.id)).toEqual([]);
   });
 });
