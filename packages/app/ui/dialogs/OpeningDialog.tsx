@@ -1,6 +1,7 @@
 import type { OpeningPlanInput, TierOption } from "@capital-inc/adapters";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { GameController } from "../../game/controller";
+import { EquipmentArt, InteriorArt } from "../illustrations";
 import { UI } from "../texts";
 
 type Tier = 1 | 2 | 3 | 4;
@@ -14,36 +15,55 @@ interface Props {
   readonly onMessage: (message: string) => void;
 }
 
+/** 段階の選択肢。art があれば、選択肢ごとに小さな絵を付け、選んでいる段階を大きな絵でも見せる。 */
 function TierPicker({
   label,
   options,
   value,
   onChange,
+  art,
 }: {
   readonly label: string;
   readonly options: readonly TierOption[];
   readonly value: Tier;
   readonly onChange: (t: Tier) => void;
+  readonly art?: (tier: Tier, name: string, size: number) => ReactNode;
 }) {
+  const selected = options.find((o) => o.tier === value);
   return (
     <div className="card">
       <div>{label}</div>
-      <div className="tabs" role="radiogroup" aria-label={label}>
-        {options.map((o) => (
-          <button
-            key={o.tier}
-            role="radio"
-            aria-checked={o.tier === value}
-            aria-selected={o.tier === value}
-            onClick={() => {
-              onChange(o.tier);
-            }}
-          >
-            {o.name}（{o.price}）
-          </button>
-        ))}
+      <div className={art === undefined ? "tabs" : "tier-picker"}>
+        {art === undefined || selected === undefined ? null : (
+          <div className="tier-preview">
+            {art(selected.tier, `${label}：${selected.name}`, 180)}
+          </div>
+        )}
+        <div
+          className={art === undefined ? "tabs" : "tier-options"}
+          role="radiogroup"
+          aria-label={label}
+        >
+          {options.map((o) => (
+            <button
+              key={o.tier}
+              role="radio"
+              aria-checked={o.tier === value}
+              aria-selected={o.tier === value}
+              className={art === undefined ? undefined : "tier-option"}
+              onClick={() => {
+                onChange(o.tier);
+              }}
+            >
+              {art === undefined ? null : art(o.tier, o.name, 72)}
+              <span>
+                {o.name}（{o.price}）
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="muted">{options.find((o) => o.tier === value)?.effect}</div>
+      <div className="muted">{selected?.effect}</div>
     </div>
   );
 }
@@ -86,6 +106,9 @@ export function OpeningDialog({ game, propertyId, player, onClose, onMessage }: 
             <TierPicker
               label={`${t.equipment}：${e.name}`}
               options={e.tiers}
+              art={(tier, name, size) => (
+                <EquipmentArt typeId={e.typeId} tier={tier} label={name} size={size} />
+              )}
               value={equipment[e.typeId]?.tier ?? 2}
               onChange={(tier) => {
                 setEquipment({
@@ -117,6 +140,7 @@ export function OpeningDialog({ game, propertyId, player, onClose, onMessage }: 
         <TierPicker
           label={t.interior}
           options={plan.interior}
+          art={(tier, name, size) => <InteriorArt tier={tier} label={name} size={size} />}
           value={interior}
           onChange={setInterior}
         />

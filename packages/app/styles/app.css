@@ -264,3 +264,36 @@ input[type="range"] {
   font-size: 0.85rem;
   padding: 4px 10px;
 }
+/* 段階の絵（2026-11-28 オーナー指示）：左に選んでいる段階の大きな絵、右に4つの選択肢 */
+.tier-picker {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin: 8px 0;
+}
+.tier-preview {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px;
+  display: grid;
+  place-items: center;
+}
+.tier-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.tier-option {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 10px;
+  padding: 6px;
+  font-size: 0.8rem;
+}
+.tier-option[aria-checked="true"] {
+  border: 2px solid var(--accent);
+  background: #effaf8;
+}
