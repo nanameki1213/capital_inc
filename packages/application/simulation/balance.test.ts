@@ -54,6 +54,7 @@ interface Run {
   /** 開店から黒字になるまでの週。ならなければ null。 */
   readonly weeksToProfit: number | null;
   readonly cash: number;
+  readonly bankrupt: boolean;
 }
 
 function runAll(): Run[] {
@@ -73,6 +74,7 @@ function runAll(): Run[] {
         kind: p.locationKindId,
         weeksToProfit: first < 0 ? null : first - 3,
         cash: company?.cash ?? 0,
+        bankrupt: company?.solvency.kind === "bankrupt",
       });
     }
   }
@@ -101,7 +103,9 @@ describe("フェーズ1のバランス（シード8つ × 地図の6件、標準
     }
   });
 
-  // 「すぐ倒産しない」（設計 5章）は、いまの数字では満たせないため、オーナーの判断を待って足す（#75 のコメント）
+  it("8割以上の店は倒産しない（何も操作しないと倒産しうる難しさは受け入れる：2026-11-28 オーナー判断）", () => {
+    expect(runs.filter((r) => !r.bankrupt).length / runs.length).toBeGreaterThanOrEqual(0.8);
+  });
 
   it("43週後の現金の中央は、最初の現金の2倍（1,200万円）以下（儲かりすぎない）", () => {
     expect(median(runs.map((r) => r.cash))).toBeLessThanOrEqual(12_000_000);
