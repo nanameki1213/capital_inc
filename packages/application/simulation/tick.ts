@@ -1,21 +1,9 @@
-import {
-  addWeeks,
-  deriveRng,
-  type GameEvent,
-  type GameState,
-  type MasterData,
-} from "@capital-inc/domain";
+import { addWeeks, deriveRng, type GameEvent, type GameState } from "@capital-inc/domain";
+import { runBots } from "./bots";
+import type { Result, SimulationContext } from "./types";
+
+export type { Result, SimulationContext } from "./types";
 import { TICK_SYSTEMS, type NamedSystem } from "./systems";
-
-export interface Result {
-  readonly state: GameState;
-  readonly events: readonly GameEvent[];
-}
-
-/** tick と advance に渡す前提。乱数は system ごとに tick が作る（contracts.md 8章）。 */
-export interface SimulationContext {
-  readonly content: MasterData;
-}
 
 /**
  * systems を順に呼び、前の system が返した状態を次に渡す。起きたことは呼んだ順に並べる。
@@ -37,12 +25,16 @@ export function runSystems(
   return { state: current, events };
 }
 
-/** 1週間進める。systems を決まった順に呼んだあと、週を1つ進める。同期処理（coding-rules 6章）。 */
+/**
+ * 1週間進める。1. 競合 bot の行動（runBots）→ 2〜6. systems を決まった順に呼んだあと、週を1つ進める。
+ * 同期処理（coding-rules 6章）。
+ */
 export function tick(state: GameState, ctx: SimulationContext): Result {
-  const result = runSystems(TICK_SYSTEMS, state, ctx);
+  const bots = runBots(state, ctx);
+  const result = runSystems(TICK_SYSTEMS, bots.state, ctx);
   return {
     state: { ...result.state, week: addWeeks(result.state.week, 1) },
-    events: result.events,
+    events: [...bots.events, ...result.events],
   };
 }
 

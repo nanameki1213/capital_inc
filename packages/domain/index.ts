@@ -2,7 +2,7 @@
 export type * from "./contracts";
 export * from "./shared";
 export { createInitialState } from "./initial-state";
-export { botSystem } from "./bot";
+export { planBotActions, type BotAction } from "./bot";
 export { customerVisitSystem, reputationSystem } from "./customer";
 export {
   storeOperationSystem,

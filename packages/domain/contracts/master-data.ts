@@ -201,6 +201,22 @@ export interface BotPersonalityDef {
   readonly priceLevel: number;
   /** 最初の店の評判（#45）。 */
   readonly initialReputation: Score;
+  // 以下は #74（競合 bot の動き）
+  /** 価格を動かせる幅（%）。 */
+  readonly priceRange: Range;
+  /** 開店から何週ごとに価格を見なおすか。 */
+  readonly priceReviewEveryWeeks: number;
+  /** 店長の候補の選び方。cheapest：希望の給料が一番安い、best：能力の平均が一番高い、value：能力の平均 ÷ 給料が一番高い。 */
+  readonly managerPreference: "cheapest" | "best" | "value";
+  /** 物件の選び方。traffic：人通り × 相性、value：人通り × 相性 ÷ 家賃。 */
+  readonly sitePreference: "traffic" | "value";
+  readonly expansion: {
+    readonly maxStores: number;
+    readonly minWeeksBetweenOpenings: number;
+    /** 現金がこの倍数 × 出店にかかるお金以上あれば出店する。 */
+    readonly cashMultiplier: number;
+  };
+  readonly closing: { readonly minWeeksOpen: number; readonly lossWeeks: number };
 }
 
 /** 客の来店と満足度の式の係数。式の係数は #15 の詳細設計で足す。 */
