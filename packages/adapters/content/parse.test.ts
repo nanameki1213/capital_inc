@@ -8,6 +8,7 @@ import type fixtures from "@capital-inc/content/data/fixtures.json";
 import type cafe from "@capital-inc/content/data/formats/cafe.json";
 import type locations from "@capital-inc/content/data/locations.json";
 import type managers from "@capital-inc/content/data/managers.json";
+import type plBenchmarks from "@capital-inc/content/data/pl-benchmarks.json";
 import type rules from "@capital-inc/content/data/rules.json";
 import type town from "@capital-inc/content/data/town.json";
 import type traitTags from "@capital-inc/content/data/trait-tags.json";
@@ -27,6 +28,7 @@ interface Raw {
   customers: typeof customers;
   delegate: typeof delegate;
   traitTags: typeof traitTags;
+  plBenchmarks: typeof plBenchmarks;
 }
 
 /** JSON の写しを作り、一部を書きかえる（元のデータは変えない）。 */
