@@ -28,6 +28,19 @@ export interface MasterData {
   /** 客の来店と満足度の式の係数（#15）。 */
   readonly customers: CustomerModelDef;
   readonly traitTags: Readonly<Record<TraitTagId, { readonly name: string }>>;
+  /** 任された店長の判断の係数（#64）。 */
+  readonly delegate: DelegateRulesDef;
+}
+
+export interface DelegateRulesDef {
+  /** 取りこぼしが客のこの割合を超え、人手が詰まりなら1人増やす。 */
+  readonly addStaffLostRate: number;
+  /** 人手の見込みの余裕が、この人数分を超えたら1人減らす。 */
+  readonly removeStaffSlack: number;
+  /** 価格を見なおす間隔（週）。 */
+  readonly priceReviewEveryWeeks: number;
+  /** 取りこぼしが客のこの割合を超えたら値上げする。 */
+  readonly raisePriceLostRate: number;
 }
 
 /** 4段階。添字 0 が段階 1。 */
