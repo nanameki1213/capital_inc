@@ -12,6 +12,7 @@
   "dependencies": {
     "@capital-inc/application": "workspace:*",
     "@capital-inc/content": "workspace:*",
-    "@capital-inc/domain": "workspace:*"
+    "@capital-inc/domain": "workspace:*",
+    "zod": "4.6.7"
   }
 }

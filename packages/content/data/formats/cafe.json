@@ -1,0 +1,57 @@
+{
+  "name": "カフェ",
+  "categories": {
+    "drink": {
+      "name": "飲み物",
+      "equipmentTypeId": "coffeeMachine",
+      "perCustomer": 1
+    },
+    "food": {
+      "name": "軽食",
+      "equipmentTypeId": "oven",
+      "perCustomer": 0.5
+    }
+  },
+  "menu": {
+    "blend": {
+      "name": "ブレンドコーヒー",
+      "categoryId": "drink",
+      "defaultPrice": 400,
+      "ingredientCost": 80
+    },
+    "latte": {
+      "name": "カフェラテ",
+      "categoryId": "drink",
+      "defaultPrice": 480,
+      "ingredientCost": 110
+    },
+    "toast": {
+      "name": "トースト",
+      "categoryId": "food",
+      "defaultPrice": 380,
+      "ingredientCost": 120
+    },
+    "cake": {
+      "name": "ケーキ",
+      "categoryId": "food",
+      "defaultPrice": 450,
+      "ingredientCost": 150
+    }
+  },
+  "locationAffinity": {
+    "station": 1.2,
+    "shoppingStreet": 1.2,
+    "residential": 1,
+    "suburban": 0.85
+  },
+  "traits": {
+    "ingredients": [],
+    "cookingMethods": [],
+    "locations": [],
+    "timeSlots": [],
+    "customerSegments": [],
+    "serviceStyles": []
+  },
+  "defaultStaffCount": 2,
+  "marketHourlyWage": 1100
+}

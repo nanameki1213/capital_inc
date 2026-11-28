@@ -1,0 +1,36 @@
+{
+  "initialReputation": 10,
+  "captureRate": 0.12,
+  "priceElasticity": 1.5,
+  "newcomerShare": 0.3,
+  "exteriorReference": 45,
+  "reputationReference": 50,
+  "competition": {
+    "radius": 4,
+    "strength": 0.6
+  },
+  "servePerStaffHour": 7,
+  "moraleCapacity": {
+    "base": 0.8,
+    "perPoint": 0.004
+  },
+  "managerCapacityPerPoint": 0.002,
+  "foodByTier": [40, 55, 70, 85],
+  "service": {
+    "moraleWeight": 0.6,
+    "coachingWeight": 0.4,
+    "coachingWithoutManager": 40
+  },
+  "value": {
+    "atStandard": 60,
+    "perPriceRate": 100
+  },
+  "crowding": {
+    "threshold": 0.9,
+    "penaltyPerRate": 150
+  },
+  "reputation": {
+    "riseRate": 0.08,
+    "fallRate": 0.2
+  }
+}

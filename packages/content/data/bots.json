@@ -1,0 +1,96 @@
+{
+  "personalities": {
+    "discount": {
+      "name": "安売り型",
+      "initialTier": 1,
+      "priceLevel": 90,
+      "initialReputation": 45,
+      "priceRange": {
+        "min": 80,
+        "max": 95
+      },
+      "priceReviewEveryWeeks": 4,
+      "managerPreference": "cheapest",
+      "sitePreference": "value",
+      "expansion": {
+        "maxStores": 3,
+        "minWeeksBetweenOpenings": 30,
+        "cashMultiplier": 2.5
+      },
+      "closing": {
+        "minWeeksOpen": 20,
+        "lossWeeks": 8
+      }
+    },
+    "premium": {
+      "name": "高級型",
+      "initialTier": 3,
+      "priceLevel": 115,
+      "initialReputation": 55,
+      "priceRange": {
+        "min": 105,
+        "max": 130
+      },
+      "priceReviewEveryWeeks": 4,
+      "managerPreference": "best",
+      "sitePreference": "traffic",
+      "expansion": {
+        "maxStores": 3,
+        "minWeeksBetweenOpenings": 30,
+        "cashMultiplier": 2.5
+      },
+      "closing": {
+        "minWeeksOpen": 20,
+        "lossWeeks": 8
+      }
+    },
+    "expansion": {
+      "name": "出店を急ぐ型",
+      "initialTier": 2,
+      "priceLevel": 100,
+      "initialReputation": 40,
+      "priceRange": {
+        "min": 90,
+        "max": 110
+      },
+      "priceReviewEveryWeeks": 4,
+      "managerPreference": "value",
+      "sitePreference": "value",
+      "expansion": {
+        "maxStores": 3,
+        "minWeeksBetweenOpenings": 30,
+        "cashMultiplier": 1.5
+      },
+      "closing": {
+        "minWeeksOpen": 20,
+        "lossWeeks": 8
+      }
+    }
+  },
+  "companies": [
+    {
+      "name": "ひだまり珈琲",
+      "brandName": "ひだまり珈琲",
+      "formatId": "cafe",
+      "personalityId": "discount",
+      "initialStores": 2,
+      "startingCash": 3000000
+    },
+    {
+      "name": "喫茶モリノ",
+      "brandName": "モリノ",
+      "formatId": "cafe",
+      "personalityId": "premium",
+      "initialStores": 1,
+      "startingCash": 5000000
+    },
+    {
+      "name": "ブルームカフェ",
+      "brandName": "ブルームカフェ",
+      "formatId": "cafe",
+      "personalityId": "expansion",
+      "initialStores": 1,
+      "startingCash": 4000000
+    }
+  ]
+}

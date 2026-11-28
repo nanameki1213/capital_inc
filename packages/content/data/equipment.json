@@ -1,0 +1,70 @@
+{
+  "coffeeMachine": {
+    "name": "コーヒーの機械",
+    "cookingMethods": [],
+    "tiers": [
+      {
+        "name": "最低限",
+        "price": 400000,
+        "weeklyLeasePayment": 4300,
+        "capacityPerWeek": 1000,
+        "weeklyUpkeep": 2000
+      },
+      {
+        "name": "標準",
+        "price": 900000,
+        "weeklyLeasePayment": 9500,
+        "capacityPerWeek": 1600,
+        "weeklyUpkeep": 3000
+      },
+      {
+        "name": "上等",
+        "price": 1800000,
+        "weeklyLeasePayment": 19000,
+        "capacityPerWeek": 2400,
+        "weeklyUpkeep": 5000
+      },
+      {
+        "name": "最上級",
+        "price": 3600000,
+        "weeklyLeasePayment": 38100,
+        "capacityPerWeek": 3400,
+        "weeklyUpkeep": 8000
+      }
+    ]
+  },
+  "oven": {
+    "name": "オーブン",
+    "cookingMethods": [],
+    "tiers": [
+      {
+        "name": "最低限",
+        "price": 200000,
+        "weeklyLeasePayment": 2200,
+        "capacityPerWeek": 500,
+        "weeklyUpkeep": 1000
+      },
+      {
+        "name": "標準",
+        "price": 450000,
+        "weeklyLeasePayment": 4800,
+        "capacityPerWeek": 800,
+        "weeklyUpkeep": 2000
+      },
+      {
+        "name": "上等",
+        "price": 900000,
+        "weeklyLeasePayment": 9500,
+        "capacityPerWeek": 1200,
+        "weeklyUpkeep": 3000
+      },
+      {
+        "name": "最上級",
+        "price": 1800000,
+        "weeklyLeasePayment": 19000,
+        "capacityPerWeek": 1700,
+        "weeklyUpkeep": 5000
+      }
+    ]
+  }
+}

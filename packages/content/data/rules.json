@@ -1,0 +1,42 @@
+{
+  "startingCash": 6000000,
+  "startingFormatId": "cafe",
+  "constructionWeeks": 3,
+  "renovationWeeks": 2,
+  "depreciationWeeks": 104,
+  "residualRate": 0.1,
+  "leaseWeeks": 104,
+  "leaseEarlyTerminationPenaltyRate": 0.1,
+  "leaseRenewalRate": 0.2,
+  "upgradePremiumRate": 0.1,
+  "graceWeeks": 4,
+  "priceLevel": {
+    "min": 80,
+    "max": 130,
+    "step": 5,
+    "default": 100
+  },
+  "wageRangeRate": {
+    "min": 0.8,
+    "max": 2
+  },
+  "randomSpread": 0.05,
+  "operatingHoursPerWeek": 70,
+  "maxStaffCount": 12,
+  "morale": {
+    "min": 0,
+    "max": 100,
+    "initial": 60,
+    "cutShockPerRate": 40,
+    "wageBonusMax": 25,
+    "wageBonusScale": 0.3,
+    "wagePenaltyPerRate": 100,
+    "leadershipPerPoint": 0.1,
+    "approachRate": 0.25,
+    "dismissal": {
+      "base": 5,
+      "perWeek": 0.5,
+      "max": 25
+    }
+  }
+}

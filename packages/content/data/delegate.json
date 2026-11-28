@@ -1,0 +1,6 @@
+{
+  "addStaffLostRate": 0.05,
+  "removeStaffSlack": 1,
+  "priceReviewEveryWeeks": 2,
+  "raisePriceLostRate": 0.1
+}

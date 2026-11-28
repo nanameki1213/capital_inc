@@ -1,0 +1,62 @@
+{
+  "interiorTiers": [
+    {
+      "name": "最低限",
+      "price": 600000,
+      "comfort": 20,
+      "priceTolerance": 0,
+      "weeklyUpkeep": 2000
+    },
+    {
+      "name": "標準",
+      "price": 1500000,
+      "comfort": 45,
+      "priceTolerance": 0.05,
+      "weeklyUpkeep": 4000
+    },
+    {
+      "name": "上等",
+      "price": 3000000,
+      "comfort": 70,
+      "priceTolerance": 0.1,
+      "weeklyUpkeep": 7000
+    },
+    {
+      "name": "最上級",
+      "price": 6000000,
+      "comfort": 90,
+      "priceTolerance": 0.15,
+      "weeklyUpkeep": 12000
+    }
+  ],
+  "exteriorTiers": [
+    {
+      "name": "最低限",
+      "price": 200000,
+      "attraction": 20,
+      "weeklyUpkeep": 1000
+    },
+    {
+      "name": "標準",
+      "price": 500000,
+      "attraction": 45,
+      "weeklyUpkeep": 2000
+    },
+    {
+      "name": "上等",
+      "price": 1000000,
+      "attraction": 70,
+      "weeklyUpkeep": 3000
+    },
+    {
+      "name": "最上級",
+      "price": 2000000,
+      "attraction": 90,
+      "weeklyUpkeep": 5000
+    }
+  ],
+  "seats": {
+    "pricePerSeat": 30000,
+    "turnsPerWeekPerSeat": 40
+  }
+}

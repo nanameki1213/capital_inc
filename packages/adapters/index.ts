@@ -1,2 +1,2 @@
-// パッケージの入口。中身は #32 以降で足す。
-export {};
+// adapters の入口。
+export * from "./content";

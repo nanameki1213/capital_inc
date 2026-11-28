@@ -1,0 +1,16 @@
+{
+  "name": "みなと市",
+  "width": 20,
+  "height": 12,
+  "listingsShown": 6,
+  "listingLifetimeWeeks": {
+    "min": 2,
+    "max": 3
+  },
+  "locationWeights": {
+    "station": 0.25,
+    "shoppingStreet": 0.3,
+    "residential": 0.25,
+    "suburban": 0.2
+  }
+}

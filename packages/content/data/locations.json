@@ -1,0 +1,78 @@
+{
+  "station": {
+    "name": "駅前",
+    "footTraffic": {
+      "min": 8000,
+      "max": 14000
+    },
+    "weeklyRent": {
+      "min": 100000,
+      "max": 160000
+    },
+    "upfrontFee": {
+      "min": 1000000,
+      "max": 1600000
+    },
+    "maxSeats": {
+      "min": 20,
+      "max": 36
+    }
+  },
+  "shoppingStreet": {
+    "name": "商店街",
+    "footTraffic": {
+      "min": 5000,
+      "max": 9000
+    },
+    "weeklyRent": {
+      "min": 70000,
+      "max": 120000
+    },
+    "upfrontFee": {
+      "min": 700000,
+      "max": 1200000
+    },
+    "maxSeats": {
+      "min": 20,
+      "max": 32
+    }
+  },
+  "residential": {
+    "name": "住宅地",
+    "footTraffic": {
+      "min": 3500,
+      "max": 6000
+    },
+    "weeklyRent": {
+      "min": 35000,
+      "max": 60000
+    },
+    "upfrontFee": {
+      "min": 350000,
+      "max": 600000
+    },
+    "maxSeats": {
+      "min": 20,
+      "max": 36
+    }
+  },
+  "suburban": {
+    "name": "郊外の大通り沿い",
+    "footTraffic": {
+      "min": 4000,
+      "max": 7000
+    },
+    "weeklyRent": {
+      "min": 50000,
+      "max": 90000
+    },
+    "upfrontFee": {
+      "min": 500000,
+      "max": 900000
+    },
+    "maxSeats": {
+      "min": 30,
+      "max": 50
+    }
+  }
+}
