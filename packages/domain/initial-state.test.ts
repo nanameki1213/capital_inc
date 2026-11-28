@@ -46,7 +46,7 @@ describe("createInitialState", () => {
         kind: "occupied",
         storeId: store.id,
       });
-      expect(store.staff).toEqual({ count: 3, hourlyWage: 1_100 });
+      expect(store.staff).toEqual({ count: 2, hourlyWage: 1_100 });
     }
   });
 

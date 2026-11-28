@@ -48,11 +48,11 @@ const demandOf = (change: Partial<Store>) =>
   baseDemand({ ...store, ...change }, property, format, content);
 
 describe("来たい客の数", () => {
-  it("人通り × 12% × 相性 × 価格の効き × 呼び込む力（開店直後・外装標準なら 0.7）", () => {
+  it("人通り × 12% × 相性 × 価格の効き × 呼び込む力（評判20・外装標準なら 0.3 × 1 ＋ 0.7 × 0.4 ＝ 0.58）", () => {
     const affinity = format.locationAffinity[property.locationKindId] ?? 1;
     // 標準の内装は価格への許容が +5% なので、価格100%でも実質の価格は 1 ÷ 1.05
     const priceEffect = (1 / 1.05) ** -1.5;
-    expect(demandOf({})).toBeCloseTo(property.footTraffic * 0.12 * affinity * priceEffect * 0.7);
+    expect(demandOf({})).toBeCloseTo(property.footTraffic * 0.12 * affinity * priceEffect * 0.58);
   });
 
   it("値上げで減り、値下げで増える。内装が良いと値上げで減りにくい", () => {
@@ -121,11 +121,11 @@ describe("競合", () => {
 });
 
 describe("さばける数", () => {
-  it("標準の段階・席24・店員3人・士気60：席960、設備1,600、人手983。席が詰まり", () => {
+  it("標準の段階・席24・店員3人・士気60：席960、設備1,600、人手1,529。席が詰まり", () => {
     const c = capacityOf(store, solo, format, content);
     expect(c.seats).toBe(960);
     expect(c.equipment).toBe(1_600);
-    expect(c.staff).toBeCloseTo(3 * 70 * 4.5 * 1.04);
+    expect(c.staff).toBeCloseTo(3 * 70 * 7 * 1.04);
     expect(c.total).toBe(960);
   });
 
@@ -151,7 +151,7 @@ describe("さばける数", () => {
     } as Manager; // テストで使う欄だけ
     const s = { ...withStore(solo, { managerId }), managers: { [managerId]: manager } };
     expect(capacityOf({ ...store, managerId }, s, format, content).staff).toBeCloseTo(
-      3 * 70 * 4.5 * 1.04 * 1.16,
+      3 * 70 * 7 * 1.04 * 1.16,
     );
   });
 });

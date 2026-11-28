@@ -10,7 +10,7 @@ import { delegateDecisions, runDelegates } from "./delegates";
 
 const base = createInitialState(42, content);
 const store = valuesOf(base.stores).sort((a, b) => a.id.localeCompare(b.id))[0] as Store; // 開店は週0、店員3人
-const perStaff = 70 * 4.5; // 1人分の人手の見込み（315人）
+const perStaff = 70 * 7; // 1人分の人手の見込み（490人）
 const pl = (
   w: number,
   customers: number,
@@ -38,29 +38,34 @@ const pl = (
 const at = (history: StoreWeekPl[], change: Partial<Store> = {}) => ({
   ...store,
   priceLevel: 100,
+  // 3人の店として判断を確かめる（デフォルトは2人：#75）
+  staff: { ...store.staff, count: 3 },
   plHistory: history,
   ...change,
 });
 
 describe("店員の人数の判断", () => {
-  it("取りこぼしが5%を超え、人手の見込み（945人）を超える客が来たら1人増やす", () => {
-    expect(delegateDecisions(at([pl(5, 900, 100)]), ["staffCount"], week(5), content)).toEqual({
+  it("取りこぼしが5%を超え、人手をほぼ使い切り（1,470人の9割以上）、見込みを超える客が来たら1人増やす", () => {
+    expect(delegateDecisions(at([pl(5, 1_400, 100)]), ["staffCount"], week(5), content)).toEqual({
       staffCount: 4,
     });
   });
   it("取りこぼしがあっても、人手の見込みに収まる（席や設備が詰まり）なら増やさない", () => {
-    expect(delegateDecisions(at([pl(5, 800, 100)]), ["staffCount"], week(5), content)).toEqual({});
+    // 人手の見込み 1,470人のうち 1,100人しか入れていない（席が詰まり）。減らす余裕もない
+    expect(delegateDecisions(at([pl(5, 1_100, 400)]), ["staffCount"], week(5), content)).toEqual(
+      {},
+    );
   });
-  it("余裕が1.5人分を超えたら1人減らす", () => {
+  it("余裕が1.0人分を超えたら1人減らす", () => {
     expect(
       delegateDecisions(
-        at([pl(5, Math.floor(3 * perStaff - 1.5 * perStaff) - 1, 0)]),
+        at([pl(5, Math.floor(3 * perStaff - 1.0 * perStaff) - 1, 0)]),
         ["staffCount"],
         week(5),
         content,
       ),
     ).toEqual({ staffCount: 2 });
-    expect(delegateDecisions(at([pl(5, 600, 0)]), ["staffCount"], week(5), content)).toEqual({});
+    expect(delegateDecisions(at([pl(5, 1_000, 0)]), ["staffCount"], week(5), content)).toEqual({});
   });
   it("任されていなければ判断しない。その週の記録がなければ判断しない", () => {
     expect(
@@ -107,7 +112,15 @@ describe("runDelegates", () => {
   const state: GameState = {
     ...base,
     week: week(5),
-    stores: { ...base.stores, [store.id]: { ...store, managerId, plHistory: [pl(5, 900, 100)] } },
+    stores: {
+      ...base.stores,
+      [store.id]: {
+        ...store,
+        staff: { ...store.staff, count: 3 },
+        managerId,
+        plHistory: [pl(5, 1_400, 100)],
+      },
+    },
     delegations: {
       [did]: {
         id: did,

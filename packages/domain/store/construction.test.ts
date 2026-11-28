@@ -92,9 +92,9 @@ describe("progressConstruction", () => {
     ]);
   });
 
-  it("開店すると、店員はデフォルトの3人・時給1,100円。買ったものの減価償却は開店の週から", () => {
+  it("開店すると、店員はデフォルトの2人・時給1,100円。買ったものの減価償却は開店の週から", () => {
     const opened = runWeeks(state, 3).state.stores[store.id];
-    expect(opened?.staff).toEqual({ count: 3, hourlyWage: 1_100 });
+    expect(opened?.staff).toEqual({ count: 2, hourlyWage: 1_100 });
     const oven = opened?.equipment[OVEN]?.holding;
     expect(oven?.kind === "purchased" ? oven.asset.depreciationStartsAt : "lease").toBe(3);
     expect(opened?.interior.assets.map((a) => a.depreciationStartsAt)).toEqual([3]);

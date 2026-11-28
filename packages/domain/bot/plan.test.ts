@@ -115,27 +115,27 @@ describe("planBotActions", () => {
     ).toBe(false);
   });
 
-  it("お金が十分にあり、前の出店から20週たっていれば、1店だけ出す。競合の近くは避ける", () => {
-    // 地図の物件は週0のものなので、期限を延ばして週20でも並んでいることにする
+  it("お金が十分にあり、前の出店から30週たっていれば、1店だけ出す。競合の近くは避ける", () => {
+    // 地図の物件は週0のものなので、期限を延ばして週30でも並んでいることにする
     const properties = Object.fromEntries(
       Object.entries(base.properties).map(([id, p]) => [
         id,
         p.listing.kind === "available"
-          ? { ...p, listing: { kind: "available" as const, expiresAt: week(30) } }
+          ? { ...p, listing: { kind: "available" as const, expiresAt: week(40) } }
           : p,
       ]),
     ) as GameState["properties"]; // キーは元の物件の ID のまま
     const rich: GameState = {
       ...base,
       properties,
-      week: week(20),
+      week: week(30),
       companies: { ...base.companies, [botCompany.id]: { ...botCompany, cash: yen(100_000_000) } },
     };
     const opens = planBotActions(rich, ctx(rich)).filter(
       (a) => a.type === "openStore" && a.companyId === botCompany.id,
     );
     expect(opens).toHaveLength(1);
-    const early: GameState = { ...rich, week: week(19) };
+    const early: GameState = { ...rich, week: week(29) };
     expect(
       planBotActions(early, ctx(early)).some(
         (a) => a.type === "openStore" && a.companyId === botCompany.id,

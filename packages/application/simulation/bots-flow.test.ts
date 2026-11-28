@@ -19,7 +19,8 @@ describe("bot（40週）", () => {
   });
 
   it("bot の価格は、性格の幅に収まる", () => {
-    for (const s of valuesOf(state.stores)) {
+    // 工事中の店は価格を変えられないので、開店している店だけを見る
+    for (const s of valuesOf(state.stores).filter((x) => x.status.kind === "open")) {
       const holding = state.holdings[state.companies[s.companyId]?.holdingId ?? ("" as never)];
       if (holding?.controller.kind !== "bot") continue;
       const p = content.bots.personalities[holding.controller.personalityId];

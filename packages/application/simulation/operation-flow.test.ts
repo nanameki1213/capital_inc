@@ -46,7 +46,7 @@ describe("出店から20週", () => {
   it("開店してからは、減価償却費と人件費がかかる", () => {
     const week3 = store?.plHistory.find((p) => p.week === 3);
     expect(week3?.sga.depreciation).toBeGreaterThan(0);
-    expect(week3?.sga.staffWages).toBe(231_000);
+    expect(week3?.sga.staffWages).toBe(154_000); // 2人 × 1,100円 × 70時間（#75）
   });
 
   it("bot の最初の店も、毎週売上と費用を記録する（撤退した店は、撤退した週まで）", () => {

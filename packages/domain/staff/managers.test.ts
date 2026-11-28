@@ -60,7 +60,7 @@ describe("候補", () => {
     expect(high.abilities.operations - low.abilities.operations).toBeCloseTo(12);
     const avg =
       (high.abilities.operations + high.abilities.coaching + high.abilities.leadership) / 3;
-    expect(high.askingSalary).toBe(Math.round((50_000 + 500 * avg) / 1_000) * 1_000);
+    expect(high.askingSalary).toBe(Math.round((30_000 + 400 * avg) / 1_000) * 1_000);
     expect(high.availableUntil).toBeGreaterThanOrEqual(3);
     expect(high.availableUntil).toBeLessThanOrEqual(5);
     expect(high.name).toMatch(/^\S+ \S+$/);

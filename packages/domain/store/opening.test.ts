@@ -93,7 +93,7 @@ describe("startStoreConstruction", () => {
     });
     expect(store?.staff).toEqual({ count: 0, hourlyWage: 0 });
     expect(store?.priceLevel).toBe(100);
-    expect(store?.reputation).toBe(20);
+    expect(store?.reputation).toBe(10);
   });
 
   it("引数の状態を書き換えない", () => {
