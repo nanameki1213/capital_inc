@@ -13,7 +13,7 @@ export {
   type StoreOpeningPlan,
 } from "./store";
 export { staffSystem } from "./staff";
-export { financeSystem } from "./finance";
+export { financeSystem, grossProfit, operatingProfit, netProfit } from "./finance";
 export { menuSystem } from "./menu";
 export { paperSystem } from "./paper";
 export { productionSystem } from "./production";
