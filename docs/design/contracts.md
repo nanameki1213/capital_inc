@@ -1,6 +1,6 @@
 # contracts の型（GameState / GameEvent / Command / ポート / マスターデータ）
 
-- 状態：**提案中**（オーナーの承認待ち）
+- 状態：承認済み（2026-11-28、オーナー。11章の未決事項はすべて提案どおり）
 - issue：#39（親エピック #2）
 - 層：主 B（関係 A）
 - フェーズ：all（中身はフェーズ1で使う範囲。フェーズ2〜4は入れ物だけ）
@@ -218,7 +218,7 @@ interface EquipmentSlot {
 
 interface OwnedFixture {          // 内装・外装。買うだけで、売れない
   readonly tier: Tier;
-  readonly assets: readonly DepreciableAsset[]; // 改装で上げた分を足していく（11章の未決1）
+  readonly assets: readonly DepreciableAsset[]; // 改装で上げた分を足していく（11章の1）
 }
 
 interface Seats {
@@ -380,7 +380,7 @@ interface Rules {
   readonly leaseWeeks: number;              // 104
   readonly leaseEarlyTerminationPenaltyRate: number; // 0.1（残りのリース料の1割）
   readonly leaseRenewalRate: number;        // 0.2（元のリース料の2割）
-  readonly upgradePremiumRate: number;      // 上の段階に上げるときの割増（11章の未決1）
+  readonly upgradePremiumRate: number;      // 上の段階に上げるときの割増（11章の1）
   readonly graceWeeks: number;              // 4（E13）
   readonly priceLevel: { readonly min: number; readonly max: number; readonly step: number; readonly default: number }; // 80, 130, 5, 100
   readonly wageRangeRate: { readonly min: number; readonly max: number }; // 0.8, 2.0（D1。店長の給料にも使う）
@@ -449,7 +449,7 @@ type Range = { readonly min: number; readonly max: number };
 
 ## 7. Command（`application/contracts/commands.ts`）
 
-プレイヤーの操作。bot も同じ Command を出す（bot の system が Command を作り、同じ処理を通す案。11章の未決6）。
+プレイヤーの操作。bot も同じ Command を出す（bot の system が Command を作り、同じ処理を通す。11章の6）。
 
 ```ts
 type Command =
@@ -481,7 +481,7 @@ type CommandError =
   | { kind: "bankrupt" };
 ```
 
-- architecture 5.2 の `applyCommand` は `Result` を返すことになっている。操作が受け付けられないとき（お金が足りないなど）を表すために、`CommandResult` にしたい（11章の未決5）。
+- `applyCommand` は `CommandResult` を返す（11章の5で決定）。architecture 5.2 の書きかえは別の PR で提案する。
 - 操作は次の週の計算から効く（#12）。価格や人数は、Command を受けた時点で状態を変え、計算は「次の週へ」で行う。
 
 ## 8. 乱数とコンテキスト
@@ -531,15 +531,15 @@ interface ContentSource {
 - bot：`bots.companies` の数だけ（カフェの会社3社：E6）。それぞれ同じ形で、1〜2店を開店済みの状態で持つ。
 - 街1つと、地図に並ぶ物件6件。
 
-## 11. 承認の時点で決まっていないこと
+## 11. 承認のときに決まったこと（2026-11-28、すべて提案どおり）
 
-1. **設備・内装・外装を上の段階に上げるときのお金。** 設計には「差額より少し高くつく」とある。案：「新しい段階の値段 − 今の段階の値段」に割増（`upgradePremiumRate`）をかけた額を払い、それを新しい資産として足す。今の資産は、そのまま減価償却を続ける。リースの設備を上げる場合は、今のリースを途中でやめる扱いにする。
-2. **席の費用。** 案：席は1席ごとの値段で買い、内装と同じく減価償却する（リースはできない）。
-3. **改装は、1つの店で同時に1つだけか。** 案：1つだけ。
-4. **リースの期間が終わったとき。** 案：何もしなければ、元の2割で自動で借りなおす。返して買いなおすのはプレイヤーの操作にする。フェーズ1（40週）では期間の終わりが来ないので、詳しくはあとで決めてもよい。
-5. **Command の結果の型。** architecture 5.2 の `Result` に代えて、受け付けられない操作を表せる `CommandResult` を使ってよいか。architecture の書きかえが要るなら、その提案も出す。
-6. **bot の操作も Command を通すか。** 案：通す。bot だけのずるい動きがなくなり、同じルールで動く（#19）。
-7. **乱数をシードから作る案（8章）でよいか。** coding-rules 4章の「乱数は ctx 経由」に合う。
-8. **週ごとの記録をどこまで持つか。** 案：フェーズ1は全部持つ。店が増えてセーブが重くなったら、古い週をまとめる設計を別に出す。
-9. **設備だけを売る操作を入れるか。** 倒産の猶予のあいだの立て直しに「設備の売却」がある（E13）。案：フェーズ1は閉店のときだけ売れる。営業中の店から設備を外すと出せる数がなくなるため。
-10. **店長が雇われる会社。** 案：店長は会社に雇われ、店に置かれる（`companyId` と `storeId`）。閉店したときは、店に置かれていない店長として残る。
+1. （決定：提案どおり）**設備・内装・外装を上の段階に上げるときのお金。** 設計には「差額より少し高くつく」とある。案：「新しい段階の値段 − 今の段階の値段」に割増（`upgradePremiumRate`）をかけた額を払い、それを新しい資産として足す。今の資産は、そのまま減価償却を続ける。リースの設備を上げる場合は、今のリースを途中でやめる扱いにする。
+2. （決定：提案どおり）**席の費用。** 案：席は1席ごとの値段で買い、内装と同じく減価償却する（リースはできない）。
+3. （決定：提案どおり）**改装は、1つの店で同時に1つだけか。** 案：1つだけ。
+4. （決定：提案どおり）**リースの期間が終わったとき。** 案：何もしなければ、元の2割で自動で借りなおす。返して買いなおすのはプレイヤーの操作にする。フェーズ1（40週）では期間の終わりが来ないので、詳しくはあとで決めてもよい。
+5. （決定：提案どおり）**Command の結果の型。** architecture 5.2 の `Result` に代えて、受け付けられない操作を表せる `CommandResult` を使ってよいか。architecture の書きかえが要るなら、その提案も出す。
+6. （決定：提案どおり）**bot の操作も Command を通すか。** 案：通す。bot だけのずるい動きがなくなり、同じルールで動く（#19）。
+7. （決定：提案どおり）**乱数をシードから作る案（8章）でよいか。** coding-rules 4章の「乱数は ctx 経由」に合う。
+8. （決定：提案どおり）**週ごとの記録をどこまで持つか。** 案：フェーズ1は全部持つ。店が増えてセーブが重くなったら、古い週をまとめる設計を別に出す。
+9. （決定：提案どおり）**設備だけを売る操作を入れるか。** 倒産の猶予のあいだの立て直しに「設備の売却」がある（E13）。案：フェーズ1は閉店のときだけ売れる。営業中の店から設備を外すと出せる数がなくなるため。
+10. （決定：提案どおり）**店長が雇われる会社。** 案：店長は会社に雇われ、店に置かれる（`companyId` と `storeId`）。閉店したときは、店に置かれていない店長として残る。
