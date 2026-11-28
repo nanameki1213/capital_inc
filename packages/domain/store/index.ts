@@ -1,4 +1,5 @@
 import type { System } from "../contracts";
+import { closeOutStores } from "./closing";
 import { progressConstruction } from "./construction";
 import { runDelegates } from "./delegates";
 import { refreshListings } from "./listings";
@@ -12,6 +13,14 @@ export {
   type AdjustmentResult,
 } from "./adjustments";
 export { equipmentTypesOf, purchasedAsset, purchasedEquipment, tierIndex } from "./assets";
+export {
+  closeOutStores,
+  closeStore,
+  closingCost,
+  type ClosingCost,
+  type ClosingError,
+  type ClosingResult,
+} from "./closing";
 export { constructionStartedAt, constructionWeekPl, progressConstruction } from "./construction";
 export { chargeLease, depreciate, operateOpenStores, perCustomer } from "./operation";
 export { delegateDecisions, runDelegates } from "./delegates";
@@ -27,14 +36,15 @@ export {
 
 /**
  * 店舗の運営（売上と費用）。1ティックの3番目に呼ばれる。
- * 工事の進み方（#47）→ 営業の売上と費用（#52）→ 任された店長の判断（#64）→ 物件の入れ替わり（#45）の順に行う。
+ * 工事の進み方（#47）→ 閉店した店の締め（#73）→ 営業の売上と費用（#52）→ 任された店長の判断（#64）→ 物件の入れ替わり（#45）の順に行う。
  */
 export const storeOperationSystem: System = (state, ctx) => {
   const constructed = progressConstruction(state, ctx);
-  const operated = operateOpenStores(constructed.state, ctx);
+  const closed = closeOutStores(constructed.state, ctx);
+  const operated = operateOpenStores(closed.state, ctx);
   const delegated = runDelegates(operated.state, ctx);
   return {
     state: refreshListings(delegated.state, ctx),
-    events: [...constructed.events, ...operated.events, ...delegated.events],
+    events: [...constructed.events, ...closed.events, ...operated.events, ...delegated.events],
   };
 };

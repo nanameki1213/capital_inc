@@ -7,6 +7,7 @@ import {
   applyDismissManager,
   applySetManagerSalary,
 } from "./managers";
+import { applyCloseStore } from "./close-store";
 import { applySetDelegation } from "./delegation";
 import { applyOpenStore } from "./open-store";
 
@@ -39,8 +40,9 @@ export function applyCommand(state: GameState, cmd: Command, ctx: CommandContext
       return applySetManagerSalary(state, cmd, ctx);
     case "setDelegation":
       return applySetDelegation(state, cmd);
-    case "startRenovation":
     case "closeStore":
+      return applyCloseStore(state, cmd);
+    case "startRenovation":
       return notImplemented(cmd.type);
     default: {
       const unreachable: never = cmd;

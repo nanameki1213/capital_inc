@@ -33,6 +33,21 @@ function openingSpending(store: Store, week: Week, content: MasterData): Yen {
   return addYen(pl?.sga.upfrontFee ?? ZERO_YEN, ...purchased.map((a) => a.acquisitionCost));
 }
 
+/**
+ * その週に閉店した店なら、買った設備を帳簿の額で売ったお金（#73 の 4章）。store/ の closingCost と
+ * 同じ決まりだが、機能フォルダどうしは import しないので、ここにも置いている（architecture 5.1）。
+ */
+function equipmentSaleOnClosing(store: Store, week: Week): Yen {
+  if (store.status.kind !== "closed" || store.status.at !== week) return ZERO_YEN;
+  return addYen(
+    ...valuesOf(store.equipment).flatMap((slot) =>
+      slot.holding.kind === "purchased"
+        ? [subYen(slot.holding.asset.acquisitionCost, slot.holding.asset.depreciatedTotal)]
+        : [],
+    ),
+  );
+}
+
 function settleCompany(
   company: Company,
   stores: readonly Store[],
@@ -50,6 +65,7 @@ function settleCompany(
       expenses = addYen(expenses, cashExpenses(pl));
     }
     spending = addYen(spending, openingSpending(store, week, content));
+    cashIn = addYen(cashIn, equipmentSaleOnClosing(store, week));
   }
   // どの店にも置かれていない店長の給料は、店舗損益計算書に載らないので、会社の現金から払う（#63 の 5章）
   expenses = addYen(expenses, unassignedSalaries);
