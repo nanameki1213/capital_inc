@@ -1,6 +1,7 @@
 // domain の入口。application はここからだけ import する。
 export type * from "./contracts";
 export * from "./shared";
+export { createInitialState } from "./initial-state";
 export { botSystem } from "./bot";
 export { customerVisitSystem, reputationSystem } from "./customer";
 export { storeOperationSystem } from "./store";

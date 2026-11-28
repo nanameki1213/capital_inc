@@ -5,3 +5,5 @@ export type { RngState, Drawn } from "./random";
 export { createRng, deriveRng, nextFloat, nextInt, nextJitter } from "./random";
 export type { Week } from "./week";
 export { week, addWeeks } from "./week";
+export { takeIdSeq, roundToUnit } from "./id";
+export { keysOf, entriesOf, valuesOf, recordFrom, lookup } from "./record";

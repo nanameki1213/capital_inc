@@ -9,6 +9,8 @@ import type {
   MenuCategoryId,
   MenuItemId,
   Range,
+  Score,
+  Tier,
   TraitTagId,
 } from "./ids";
 
@@ -33,6 +35,8 @@ export type TierTable<T> = readonly [T, T, T, T];
 
 export interface Rules {
   readonly startingCash: Yen;
+  /** プレイヤーが始める業態（カフェに固定：#20）。 */
+  readonly startingFormatId: FormatId;
   readonly constructionWeeks: number;
   readonly renovationWeeks: number;
   readonly depreciationWeeks: number;
@@ -159,6 +163,8 @@ export interface BotCompanyDef {
   readonly formatId: FormatId;
   readonly personalityId: BotPersonalityId;
   readonly initialStores: number;
+  /** 最初の現金（#45）。 */
+  readonly startingCash: Yen;
 }
 
 export interface BotsDef {
@@ -172,10 +178,19 @@ export interface BotsDef {
 /** bot の性格（安売り型、高級型など）の係数。#19 の詳細設計で決める。 */
 export interface BotPersonalityDef {
   readonly name: string;
+  /** 最初の店の設備・内装・外装の段階（#45）。 */
+  readonly initialTier: Tier;
+  /** 価格の水準（%）（#45）。 */
+  readonly priceLevel: number;
+  /** 最初の店の評判（#45）。 */
+  readonly initialReputation: Score;
 }
 
-/** 客の来店と満足度の式の係数。#15 の詳細設計で決める。 */
-export type CustomerModelDef = Readonly<Record<string, never>>;
+/** 客の来店と満足度の式の係数。式の係数は #15 の詳細設計で足す。 */
+export interface CustomerModelDef {
+  /** 開店した店の評判の最初の値（#45）。 */
+  readonly initialReputation: Score;
+}
 
 /** 士気の係数（0〜100、時給を上げたときの鈍り方、解雇で下がる量、戻る速さ）。#17 の詳細設計で決める。 */
 export interface MoraleRulesDef {

@@ -3,6 +3,7 @@ import {
   week,
   yen,
   type GameState,
+  type FormatId,
   type HoldingId,
   type MasterData,
   type Range,
@@ -18,6 +19,7 @@ function fourTiers<T>(tier: T): TierTable<T> {
 export const emptyContent: MasterData = {
   rules: {
     startingCash: yen(0),
+    startingFormatId: "format-0" as FormatId, // テスト用。業態の中身は持たない
     constructionWeeks: 3,
     renovationWeeks: 2,
     depreciationWeeks: 104,
@@ -67,7 +69,7 @@ export const emptyContent: MasterData = {
     growthPerWeek: 0,
   },
   bots: { personalities: {}, companies: [] },
-  customers: {},
+  customers: { initialReputation: 0 },
   traitTags: {},
 };
 
