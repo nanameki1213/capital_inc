@@ -1,0 +1,185 @@
+// マスターデータの型（docs/design/contracts.md 6章）。packages/content の JSON を adapters が Zod で検証して渡す。
+// バランスの数字も、オーナーが決めたルールの数字も、すべてここを通す（coding-rules 2章）。
+import type { Yen } from "../shared/money";
+import type {
+  BotPersonalityId,
+  EquipmentTypeId,
+  FormatId,
+  LocationKindId,
+  MenuCategoryId,
+  MenuItemId,
+  Range,
+  TraitTagId,
+} from "./ids";
+
+export interface MasterData {
+  readonly rules: Rules;
+  readonly locationKinds: Readonly<Record<LocationKindId, LocationKindDef>>;
+  readonly formats: Readonly<Record<FormatId, FormatDef>>;
+  readonly equipmentTypes: Readonly<Record<EquipmentTypeId, EquipmentTypeDef>>;
+  readonly interiorTiers: TierTable<InteriorTierDef>;
+  readonly exteriorTiers: TierTable<ExteriorTierDef>;
+  readonly seats: SeatsDef;
+  readonly town: TownDef;
+  readonly managers: ManagerRulesDef;
+  readonly bots: BotsDef;
+  /** 客の来店と満足度の式の係数（#15）。 */
+  readonly customers: CustomerModelDef;
+  readonly traitTags: Readonly<Record<TraitTagId, { readonly name: string }>>;
+}
+
+/** 4段階。添字 0 が段階 1。 */
+export type TierTable<T> = readonly [T, T, T, T];
+
+export interface Rules {
+  readonly startingCash: Yen;
+  readonly constructionWeeks: number;
+  readonly renovationWeeks: number;
+  readonly depreciationWeeks: number;
+  readonly residualRate: number;
+  readonly leaseWeeks: number;
+  readonly leaseEarlyTerminationPenaltyRate: number;
+  readonly leaseRenewalRate: number;
+  /** 上の段階に上げるときの割増（contracts.md 11章の1）。 */
+  readonly upgradePremiumRate: number;
+  readonly graceWeeks: number;
+  readonly priceLevel: {
+    readonly min: number;
+    readonly max: number;
+    readonly step: number;
+    readonly default: number;
+  };
+  /** 相場に対する時給・店長の給料の幅（D1、D6）。 */
+  readonly wageRangeRate: Range;
+  readonly randomSpread: number;
+  readonly operatingHoursPerWeek: number;
+  readonly morale: MoraleRulesDef;
+}
+
+export interface LocationKindDef {
+  readonly name: string;
+  readonly footTraffic: Range;
+  readonly weeklyRent: Range;
+  readonly upfrontFee: Range;
+  readonly maxSeats: Range;
+}
+
+export interface MenuCategoryDef {
+  readonly name: string;
+  /** この区分を出す設備（例：飲み物 → コーヒーの機械）。 */
+  readonly equipmentTypeId: EquipmentTypeId;
+  /** 客1人あたりの数（例：飲み物 1、軽食 0.5）。 */
+  readonly perCustomer: number;
+}
+
+export interface MenuItemDef {
+  readonly name: string;
+  readonly categoryId: MenuCategoryId;
+  readonly defaultPrice: Yen;
+  readonly ingredientCost: Yen;
+}
+
+export interface FormatDef {
+  readonly name: string;
+  readonly categories: Readonly<Record<MenuCategoryId, MenuCategoryDef>>;
+  readonly menu: Readonly<Record<MenuItemId, MenuItemDef>>;
+  /** 立地との相性（B4）。フェーズ1で計算に使う特徴はこれだけ。 */
+  readonly locationAffinity: Readonly<Record<LocationKindId, number>>;
+  /** フェーズ4のシナジー用。フェーズ1はデータとして持つだけ。 */
+  readonly traits: {
+    readonly ingredients: readonly TraitTagId[];
+    readonly cookingMethods: readonly TraitTagId[];
+    readonly locations: readonly LocationKindId[];
+    readonly timeSlots: readonly TraitTagId[];
+    readonly customerSegments: readonly TraitTagId[];
+    readonly serviceStyles: readonly TraitTagId[];
+  };
+  readonly defaultStaffCount: number;
+  readonly marketHourlyWage: Yen;
+}
+
+export interface EquipmentTierDef {
+  readonly name: string;
+  readonly price: Yen;
+  readonly weeklyLeasePayment: Yen;
+  /** 1週間に出せる数。 */
+  readonly capacityPerWeek: number;
+  readonly weeklyUpkeep: Yen;
+}
+
+export interface EquipmentTypeDef {
+  /** 一般名詞。実在の製品名は使わない。 */
+  readonly name: string;
+  /** 設備の「調理のしかた」（#25）。 */
+  readonly cookingMethods: readonly TraitTagId[];
+  readonly tiers: TierTable<EquipmentTierDef>;
+}
+
+export interface InteriorTierDef {
+  readonly name: string;
+  readonly price: Yen;
+  readonly comfort: number;
+  readonly priceTolerance: number;
+  readonly weeklyUpkeep: Yen;
+}
+
+export interface ExteriorTierDef {
+  readonly name: string;
+  readonly price: Yen;
+  readonly attraction: number;
+  readonly weeklyUpkeep: Yen;
+}
+
+export interface SeatsDef {
+  readonly pricePerSeat: Yen;
+  readonly turnsPerWeekPerSeat: number;
+}
+
+export interface TownDef {
+  readonly name: string;
+  readonly width: number;
+  readonly height: number;
+  readonly listingsShown: number;
+  readonly listingLifetimeWeeks: Range;
+  readonly locationWeights: Readonly<Record<LocationKindId, number>>;
+}
+
+export interface ManagerRulesDef {
+  readonly namePool: { readonly family: readonly string[]; readonly given: readonly string[] };
+  readonly candidateCount: number;
+  readonly candidateLifetimeWeeks: Range;
+  readonly abilities: Range;
+  readonly salaryByAbility: { readonly base: Yen; readonly perPoint: Yen };
+  readonly growthPerWeek: number;
+}
+
+export interface BotCompanyDef {
+  readonly name: string;
+  readonly brandName: string;
+  readonly formatId: FormatId;
+  readonly personalityId: BotPersonalityId;
+  readonly initialStores: number;
+}
+
+export interface BotsDef {
+  readonly personalities: Readonly<Record<BotPersonalityId, BotPersonalityDef>>;
+  readonly companies: readonly BotCompanyDef[];
+}
+
+// 以下の係数の中身は、それぞれの system の詳細設計で決める（contracts.md 6章）。
+// いまは名前だけを置き、決まった係数から足していく。
+
+/** bot の性格（安売り型、高級型など）の係数。#19 の詳細設計で決める。 */
+export interface BotPersonalityDef {
+  readonly name: string;
+}
+
+/** 客の来店と満足度の式の係数。#15 の詳細設計で決める。 */
+export type CustomerModelDef = Readonly<Record<string, never>>;
+
+/** 士気の係数（0〜100、時給を上げたときの鈍り方、解雇で下がる量、戻る速さ）。#17 の詳細設計で決める。 */
+export interface MoraleRulesDef {
+  readonly min: number;
+  readonly max: number;
+  readonly initial: number;
+}
