@@ -1,4 +1,10 @@
 import type { System } from "../contracts";
+import { updateMorale } from "./morale";
 
-/** 店員と店長（士気、店長の成長）。まだ何もしない（中身は設計 issue の承認後に作る）。 */
-export const staffSystem: System = (state) => ({ state, events: [] });
+export { dismissalShock, moraleTarget, nextMorale, updateMorale, wageEffect } from "./morale";
+
+/** 店員と店長。1ティックの4番目に呼ばれる。いまは士気の動き（#62）。 */
+export const staffSystem: System = (state, ctx) => ({
+  state: updateMorale(state, ctx),
+  events: [],
+});
