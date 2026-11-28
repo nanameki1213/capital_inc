@@ -44,7 +44,9 @@ export function delegateDecisions(
     const estimate = store.staff.count * perStaff;
     if (
       pl.lostCustomers > pl.customers * rules.addStaffLostRate &&
-      pl.customers + pl.lostCustomers > estimate
+      pl.customers + pl.lostCustomers > estimate &&
+      // 人手をほぼ使い切っているときだけ増やす。席や設備が詰まりのときは増やさない（#75 の 4章）
+      pl.customers >= estimate * 0.9
     ) {
       if (store.staff.count < content.rules.maxStaffCount)
         decision.staffCount = store.staff.count + 1;

@@ -124,7 +124,7 @@ export const cafeMasterData: MasterData = {
   locationKinds: recordFrom([
     [
       STATION,
-      location("駅前", [8_000, 14_000], [120_000, 200_000], [1_200_000, 2_000_000], [16, 28]),
+      location("駅前", [8_000, 14_000], [100_000, 160_000], [1_000_000, 1_600_000], [20, 36]),
     ],
     [
       SHOPPING_STREET,
@@ -132,7 +132,7 @@ export const cafeMasterData: MasterData = {
     ],
     [
       RESIDENTIAL,
-      location("住宅地", [2_500, 5_000], [40_000, 70_000], [400_000, 700_000], [20, 36]),
+      location("住宅地", [3_500, 6_000], [35_000, 60_000], [350_000, 600_000], [20, 36]),
     ],
     [
       SUBURBAN,
@@ -203,7 +203,7 @@ export const cafeMasterData: MasterData = {
           customerSegments: [],
           serviceStyles: [],
         },
-        defaultStaffCount: 3,
+        defaultStaffCount: 2,
         marketHourlyWage: yen(1_100),
       },
     ],
@@ -262,7 +262,7 @@ export const cafeMasterData: MasterData = {
       [SUBURBAN, 0.2],
     ]),
   },
-  // 店長の値は #63 の初期案。名前は架空の、よくある姓と名の組み合わせ
+  // 店長の値は #63 の初期案（給料は #75 で見なおし）。名前は架空の、よくある姓と名の組み合わせ
   managers: {
     namePool: {
       family: [
@@ -313,7 +313,7 @@ export const cafeMasterData: MasterData = {
     candidateCount: 3,
     candidateLifetimeWeeks: { min: 3, max: 5 },
     abilities: { min: 20, max: 80 },
-    salaryByAbility: { base: yen(50_000), perPoint: yen(500) },
+    salaryByAbility: { base: yen(30_000), perPoint: yen(400) },
     growthPerWeek: 0.2,
     reputationBonusPerPoint: 0.2,
   },
@@ -330,7 +330,7 @@ export const cafeMasterData: MasterData = {
           priceReviewEveryWeeks: 4,
           managerPreference: "cheapest",
           sitePreference: "value",
-          expansion: { maxStores: 3, minWeeksBetweenOpenings: 20, cashMultiplier: 1.8 },
+          expansion: { maxStores: 3, minWeeksBetweenOpenings: 30, cashMultiplier: 2.5 },
           closing: { minWeeksOpen: 20, lossWeeks: 8 },
         },
       ],
@@ -345,7 +345,7 @@ export const cafeMasterData: MasterData = {
           priceReviewEveryWeeks: 4,
           managerPreference: "best",
           sitePreference: "traffic",
-          expansion: { maxStores: 3, minWeeksBetweenOpenings: 20, cashMultiplier: 1.8 },
+          expansion: { maxStores: 3, minWeeksBetweenOpenings: 30, cashMultiplier: 2.5 },
           closing: { minWeeksOpen: 20, lossWeeks: 8 },
         },
       ],
@@ -360,7 +360,7 @@ export const cafeMasterData: MasterData = {
           priceReviewEveryWeeks: 4,
           managerPreference: "value",
           sitePreference: "value",
-          expansion: { maxStores: 3, minWeeksBetweenOpenings: 20, cashMultiplier: 1.2 },
+          expansion: { maxStores: 3, minWeeksBetweenOpenings: 30, cashMultiplier: 1.5 },
           closing: { minWeeksOpen: 20, lossWeeks: 8 },
         },
       ],
@@ -393,14 +393,14 @@ export const cafeMasterData: MasterData = {
     ],
   },
   customers: {
-    initialReputation: 20,
+    initialReputation: 10,
     captureRate: 0.12,
     priceElasticity: 1.5,
-    newcomerShare: 0.5,
+    newcomerShare: 0.3,
     exteriorReference: 45,
     reputationReference: 50,
     competition: { radius: 4, strength: 0.6 },
-    servePerStaffHour: 4.5,
+    servePerStaffHour: 7,
     moraleCapacity: { base: 0.8, perPoint: 0.004 },
     managerCapacityPerPoint: 1 / 500,
     foodByTier: [40, 55, 70, 85],
@@ -412,7 +412,7 @@ export const cafeMasterData: MasterData = {
   traitTags: {},
   delegate: {
     addStaffLostRate: 0.05,
-    removeStaffSlack: 1.5,
+    removeStaffSlack: 1.0,
     priceReviewEveryWeeks: 2,
     raisePriceLostRate: 0.1,
   },
