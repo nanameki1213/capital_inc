@@ -1,0 +1,306 @@
+// テスト用のマスターデータ。値は #45 の初期案（docs/design/initial-state-and-listings.md 5章）。
+// 本番のデータは packages/content の JSON に置き、adapters が検証して渡す（別の詳細設計）。
+import type {
+  BotPersonalityId,
+  EquipmentTierDef,
+  EquipmentTypeId,
+  ExteriorTierDef,
+  FormatId,
+  InteriorTierDef,
+  LocationKindDef,
+  LocationKindId,
+  MasterData,
+  MenuCategoryId,
+  MenuItemId,
+  TierTable,
+} from "../contracts";
+import { yen } from "../shared/money";
+import { recordFrom } from "../shared/record";
+
+// テスト用。下の文字列は、このマスターデータの中だけで使う ID。
+
+export const CAFE = "cafe" as FormatId;
+export const COFFEE_MACHINE = "coffeeMachine" as EquipmentTypeId;
+export const OVEN = "oven" as EquipmentTypeId;
+export const STATION = "station" as LocationKindId;
+export const SHOPPING_STREET = "shoppingStreet" as LocationKindId;
+export const RESIDENTIAL = "residential" as LocationKindId;
+export const SUBURBAN = "suburban" as LocationKindId;
+
+function tiers<T>(a: T, b: T, c: T, d: T): TierTable<T> {
+  return [a, b, c, d];
+}
+
+function equipmentTier(
+  name: string,
+  price: number,
+  lease: number,
+  capacity: number,
+  upkeep: number,
+): EquipmentTierDef {
+  return {
+    name,
+    price: yen(price),
+    weeklyLeasePayment: yen(lease),
+    capacityPerWeek: capacity,
+    weeklyUpkeep: yen(upkeep),
+  };
+}
+
+function location(
+  name: string,
+  traffic: [number, number],
+  rent: [number, number],
+  fee: [number, number],
+  seats: [number, number],
+): LocationKindDef {
+  const r = ([min, max]: [number, number]) => ({ min, max });
+  return {
+    name,
+    footTraffic: r(traffic),
+    weeklyRent: r(rent),
+    upfrontFee: r(fee),
+    maxSeats: r(seats),
+  };
+}
+
+const interior = (
+  name: string,
+  price: number,
+  comfort: number,
+  tol: number,
+  upkeep: number,
+): InteriorTierDef => ({
+  name,
+  price: yen(price),
+  comfort,
+  priceTolerance: tol,
+  weeklyUpkeep: yen(upkeep),
+});
+
+const exterior = (
+  name: string,
+  price: number,
+  attraction: number,
+  upkeep: number,
+): ExteriorTierDef => ({
+  name,
+  price: yen(price),
+  attraction,
+  weeklyUpkeep: yen(upkeep),
+});
+
+export const cafeMasterData: MasterData = {
+  rules: {
+    startingCash: yen(6_000_000),
+    startingFormatId: CAFE,
+    constructionWeeks: 3,
+    renovationWeeks: 2,
+    depreciationWeeks: 104,
+    residualRate: 0.1,
+    leaseWeeks: 104,
+    leaseEarlyTerminationPenaltyRate: 0.1,
+    leaseRenewalRate: 0.2,
+    upgradePremiumRate: 0.1,
+    graceWeeks: 4,
+    priceLevel: { min: 80, max: 130, step: 5, default: 100 },
+    wageRangeRate: { min: 0.8, max: 2 },
+    randomSpread: 0.05,
+    operatingHoursPerWeek: 70,
+    morale: { min: 0, max: 100, initial: 60 },
+  },
+  locationKinds: recordFrom([
+    [
+      STATION,
+      location("駅前", [8_000, 14_000], [120_000, 200_000], [1_200_000, 2_000_000], [16, 28]),
+    ],
+    [
+      SHOPPING_STREET,
+      location("商店街", [5_000, 9_000], [70_000, 120_000], [700_000, 1_200_000], [20, 32]),
+    ],
+    [
+      RESIDENTIAL,
+      location("住宅地", [2_500, 5_000], [40_000, 70_000], [400_000, 700_000], [20, 36]),
+    ],
+    [
+      SUBURBAN,
+      location("郊外の大通り沿い", [4_000, 7_000], [50_000, 90_000], [500_000, 900_000], [30, 50]),
+    ],
+  ]),
+  formats: recordFrom([
+    [
+      CAFE,
+      {
+        name: "カフェ",
+        categories: recordFrom([
+          [
+            "drink" as MenuCategoryId,
+            { name: "飲み物", equipmentTypeId: COFFEE_MACHINE, perCustomer: 1 },
+          ],
+          ["food" as MenuCategoryId, { name: "軽食", equipmentTypeId: OVEN, perCustomer: 0.5 }],
+        ]),
+        menu: recordFrom([
+          [
+            "blend" as MenuItemId,
+            {
+              name: "ブレンドコーヒー",
+              categoryId: "drink" as MenuCategoryId,
+              defaultPrice: yen(400),
+              ingredientCost: yen(80),
+            },
+          ],
+          [
+            "latte" as MenuItemId,
+            {
+              name: "カフェラテ",
+              categoryId: "drink" as MenuCategoryId,
+              defaultPrice: yen(480),
+              ingredientCost: yen(110),
+            },
+          ],
+          [
+            "toast" as MenuItemId,
+            {
+              name: "トースト",
+              categoryId: "food" as MenuCategoryId,
+              defaultPrice: yen(380),
+              ingredientCost: yen(120),
+            },
+          ],
+          [
+            "cake" as MenuItemId,
+            {
+              name: "ケーキ",
+              categoryId: "food" as MenuCategoryId,
+              defaultPrice: yen(450),
+              ingredientCost: yen(150),
+            },
+          ],
+        ]),
+        locationAffinity: recordFrom([
+          [STATION, 1.2],
+          [SHOPPING_STREET, 1.2],
+          [RESIDENTIAL, 1],
+          [SUBURBAN, 0.85],
+        ]),
+        traits: {
+          ingredients: [],
+          cookingMethods: [],
+          locations: [],
+          timeSlots: [],
+          customerSegments: [],
+          serviceStyles: [],
+        },
+        defaultStaffCount: 3,
+        marketHourlyWage: yen(1_100),
+      },
+    ],
+  ]),
+  equipmentTypes: recordFrom([
+    [
+      COFFEE_MACHINE,
+      {
+        name: "コーヒーの機械",
+        cookingMethods: [],
+        tiers: tiers(
+          equipmentTier("最低限", 400_000, 4_300, 1_000, 2_000),
+          equipmentTier("標準", 900_000, 9_500, 1_600, 3_000),
+          equipmentTier("上等", 1_800_000, 19_000, 2_400, 5_000),
+          equipmentTier("最上級", 3_600_000, 38_100, 3_400, 8_000),
+        ),
+      },
+    ],
+    [
+      OVEN,
+      {
+        name: "オーブン",
+        cookingMethods: [],
+        tiers: tiers(
+          equipmentTier("最低限", 200_000, 2_200, 500, 1_000),
+          equipmentTier("標準", 450_000, 4_800, 800, 2_000),
+          equipmentTier("上等", 900_000, 9_500, 1_200, 3_000),
+          equipmentTier("最上級", 1_800_000, 19_000, 1_700, 5_000),
+        ),
+      },
+    ],
+  ]),
+  interiorTiers: tiers(
+    interior("最低限", 600_000, 20, 0, 2_000),
+    interior("標準", 1_500_000, 45, 0.05, 4_000),
+    interior("上等", 3_000_000, 70, 0.1, 7_000),
+    interior("最上級", 6_000_000, 90, 0.15, 12_000),
+  ),
+  exteriorTiers: tiers(
+    exterior("最低限", 200_000, 20, 1_000),
+    exterior("標準", 500_000, 45, 2_000),
+    exterior("上等", 1_000_000, 70, 3_000),
+    exterior("最上級", 2_000_000, 90, 5_000),
+  ),
+  seats: { pricePerSeat: yen(30_000), turnsPerWeekPerSeat: 40 },
+  town: {
+    name: "みなと市",
+    width: 20,
+    height: 12,
+    listingsShown: 6,
+    listingLifetimeWeeks: { min: 2, max: 3 },
+    locationWeights: recordFrom([
+      [STATION, 0.25],
+      [SHOPPING_STREET, 0.3],
+      [RESIDENTIAL, 0.25],
+      [SUBURBAN, 0.2],
+    ]),
+  },
+  // 店長の値は仮。#17 の domain の詳細設計で決める。
+  managers: {
+    namePool: { family: ["佐藤", "鈴木", "高橋"], given: ["花", "蓮", "葵"] },
+    candidateCount: 3,
+    candidateLifetimeWeeks: { min: 3, max: 5 },
+    abilities: { min: 20, max: 80 },
+    salaryByAbility: { base: yen(50_000), perPoint: yen(500) },
+    growthPerWeek: 0.2,
+  },
+  bots: {
+    personalities: recordFrom([
+      [
+        "discount" as BotPersonalityId,
+        { name: "安売り型", initialTier: 1, priceLevel: 90, initialReputation: 45 },
+      ],
+      [
+        "premium" as BotPersonalityId,
+        { name: "高級型", initialTier: 3, priceLevel: 115, initialReputation: 55 },
+      ],
+      [
+        "expansion" as BotPersonalityId,
+        { name: "出店を急ぐ型", initialTier: 2, priceLevel: 100, initialReputation: 40 },
+      ],
+    ]),
+    companies: [
+      {
+        name: "ひだまり珈琲",
+        brandName: "ひだまり珈琲",
+        formatId: CAFE,
+        personalityId: "discount" as BotPersonalityId,
+        initialStores: 2,
+        startingCash: yen(3_000_000),
+      },
+      {
+        name: "喫茶モリノ",
+        brandName: "モリノ",
+        formatId: CAFE,
+        personalityId: "premium" as BotPersonalityId,
+        initialStores: 1,
+        startingCash: yen(5_000_000),
+      },
+      {
+        name: "ブルームカフェ",
+        brandName: "ブルームカフェ",
+        formatId: CAFE,
+        personalityId: "expansion" as BotPersonalityId,
+        initialStores: 1,
+        startingCash: yen(4_000_000),
+      },
+    ],
+  },
+  customers: { initialReputation: 20 },
+  traitTags: {},
+};
